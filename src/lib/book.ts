@@ -277,8 +277,100 @@ function partLabel(sourceRoot: string, path: string) {
   return match ? `Part ${match[1]} · ${cleanTitle(match[2].replace(/_/g, " "))}` : "附錄";
 }
 
+
+function indexedBookUnits(sourceRoot: string): ReadingUnit[] | undefined {
+  const indexes = readdirSync(sourceRoot).filter((name) => /^README_全書後審候選_.+\.md$/u.test(name));
+  if (!indexes.length) return undefined;
+  if (indexes.length !== 1) throw new Error("Expected exactly one manuscript index");
+  const index = readFileSync(join(sourceRoot, indexes[0]), "utf8");
+  const partCodes = ["I", "II", "III", "IV", "V", "VI"];
+  let group = -1;
+  let part = "";
+  const units: ReadingUnit[] = [];
+  for (const line of index.split(/\r?\n/u)) {
+    const heading = line.match(/^## ([^｜]+)｜(.+)$/u);
+    if (heading) {
+      group++;
+      const code = partCodes[group - 1];
+      if (group > 0 && !code) throw new Error("Unexpected additional manuscript part");
+      part = code ? "Part " + code + " · " + heading[1] + "｜" + heading[2] : "Front Matter｜書首";
+      continue;
+    }
+    const entry = line.match(/^-\s+(?:(\d+)\.\s+)?\[[^\]]+\]\(\.\/([^)\s]+\.md)\)$/u);
+    if (!entry) continue;
+    const filename = decodeURIComponent(entry[2]);
+    if (filename !== basename(filename) || /[/\\]/u.test(filename)) throw new Error("Invalid manuscript path");
+    const chapter = Number(entry[1]);
+    const slug = group === 0 && /^00_Opening_/u.test(filename) ? "opening"
+      : group === 0 && /^01_Preface_/u.test(filename) ? "preface"
+      : chapter >= 1 && chapter <= 24 && group === Math.ceil(chapter / 4)
+        && filename.startsWith("CH" + entry[1] + "_") ? "chapter-" + chapter : "";
+    if (!slug) throw new Error("Unexpected manuscript index entry: " + filename);
+    units.push(indexedBookUnit(readFileSync(join(sourceRoot, filename), "utf8"), slug, part));
+  }
+  const expected = ["opening", "preface", ...Array.from({ length: 24 }, (_, i) => "chapter-" + (i + 1))];
+  if (units.map(({ slug }) => slug).join(",") !== expected.join(",")) throw new Error("Manuscript index must select the front matter and all 24 chapters in order");
+  return units;
+}
+
+function indexedBookUnit(markdown: string, slug: string, part: string): ReadingUnit {
+  const blocks = markdown.trim().split(/\r?\n[ \t]*\r?\n/u).map((x) => x.trim()).filter((x) =>
+    x && !/^(?:> \*\*(?:Status｜狀態|Source｜來源)：\*\*|\*Bilingual manuscript candidate\b|\*\*Part [IVX]+[ :—]|Independent candidate based on the author-approved manuscript\b|依作者已批准內容的正文 v0\.3 整理，為獨立候選。)/u.test(x)
+  );
+  const titleRegex = /^(?:# (.+)|\*\*(Chapter \d+:[^\n]+)\*\*)$/u;
+  const title1 = blocks[0]?.match(titleRegex);
+  if (!title1) throw new Error(slug + ": missing manuscript title");
+  blocks.shift();
+  const secondary = blocks[0]?.match(/^# (第.+章[｜：].+|前言)$/u)?.[1];
+  if (secondary) blocks.shift();
+  const titleZhStart = blocks.findIndex((x) => /^# (?:第.+章[｜：].+|前言)$/u.test(x));
+  const en: string[] = [], zh: string[] = [];
+  if (titleZhStart >= 0) {
+    en.push(...blocks.slice(0, titleZhStart));
+    zh.push(...blocks.slice(titleZhStart + 1));
+  } else {
+    let language: "en" | "zh" | undefined;
+    let paired = 0;
+    for (const block of blocks) {
+      const section = block.match(/^(##+ )([^｜\n]+)｜([^\n]+)$/u);
+      if (section) {
+        if (paired % 2) throw new Error(slug + ": unpaired bilingual paragraph");
+        paired = 0;
+        language = undefined;
+        en.push(section[1] + section[2]);
+        zh.push(section[1] + headingWithSectionNumber(section[2], section[3]));
+      } else if (block === "### English" || block === "### 繁體中文") {
+        language = block === "### English" ? "en" : "zh";
+      } else {
+        (language === "en" ? en : language === "zh" ? zh : paired++ % 2 ? zh : en).push(block);
+      }
+    }
+    if (paired % 2) throw new Error(slug + ": unpaired bilingual paragraph");
+  }
+  const number = Number(slug.match(/^chapter-(\d+)$/u)?.[1]);
+  const expected = slug === "opening" ? 3 : 5;
+  const validSections = (parts: string[]) => {
+    if (!number) return parts.filter((x) => /^## /u.test(x)).length === expected;
+    const actual = parts.flatMap((x) => x.match(/^## (\d+\.\d+)(?:\s|｜)/u)?.[1] ?? []);
+    return actual.join(",") === Array.from({ length: 5 }, (_, i) => number + "." + (i + 1)).join(",");
+  };
+  if (!validSections(en) || !validSections(zh)) throw new Error(slug + ": missing or misplaced bilingual sections");
+  const firstTitle = title1[1] ?? title1[2];
+  const chineseTitle = secondary ?? (titleZhStart >= 0 ? blocks[titleZhStart].slice(2) : "");
+  const title = cleanTitle(firstTitle.includes("｜") ? firstTitle : firstTitle + "｜" + chineseTitle.replace(/^(第[^｜：]+章)｜/u, "$1："));
+  const render = (sections: string[]) => markPreface(marked.parse(sections.map(cleanMarkdownHeading).join("\n\n")) as string);
+  return {
+    slug, title, part, label: title,
+    minutes: Math.max(1, Math.ceil(markdown.length / 450)),
+    hasBilingualContent: true,
+    content: { introHtml: "", enHtml: render(en), zhHtml: render(zh) },
+  };
+}
+
 export function getBookUnits(bookSlug: string): ReadingUnit[] {
   const sourceRoot = join(contentRoot, bookSlug);
+  const indexed = indexedBookUnits(sourceRoot);
+  if (indexed) return indexed;
   const candidates = filesBelow(sourceRoot)
     .filter((path) => {
       const rel = relative(sourceRoot, path);

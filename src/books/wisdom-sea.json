@@ -16,13 +16,13 @@
     "status": "Revising",
     "statusLabel": "持續修訂中",
     "statusLabelEn": "Revising",
-    "version": "v1.9a–R2",
-    "updated": "2026-10-22"
+    "version": "2026-12-16",
+    "updated": "2026-12-16"
   },
   "source": {
     "repository": "https://github.com/MasaWang/MYBOOK-EDITORIAL.git",
     "ref": "main",
-    "revision": "eef6a737ba9f0f002ee1c676921c4dc75694cb25",
-    "directory": "智慧之海 cursor"
+    "revision": "74f70b0dff22986d9a212b0ad65d4c34825845ff",
+    "directory": "09-書稿-OceanAI:智慧之海-IP"
   }
 }

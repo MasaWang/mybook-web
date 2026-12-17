@@ -19,7 +19,10 @@ for (const manifest of manifests) {
   const ref = process.env.MYBOOK_REF ?? manifest.source.ref;
 
   try {
-    execFileSync("git", ["clone", "--depth", "1", "--branch", ref, repository, temporary], { stdio: "inherit" });
+    const revisionToFetch = manifest.source.revision ?? ref;
+    execFileSync("git", ["-C", temporary, "init", "--quiet"], { stdio: "inherit" });
+    execFileSync("git", ["-C", temporary, "fetch", "--quiet", "--depth", "1", "--", repository, revisionToFetch], { stdio: "inherit" });
+    execFileSync("git", ["-C", temporary, "checkout", "--quiet", "--detach", "FETCH_HEAD"], { stdio: "inherit" });
     const source = join(temporary, manifest.source.directory);
     if (!existsSync(source)) throw new Error(`${manifest.slug} 找不到來源目錄：${manifest.source.directory}`);
     cpSync(source, new URL(`${manifest.slug}/`, contentDirectory), { recursive: true });
