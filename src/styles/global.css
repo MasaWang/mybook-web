@@ -496,3 +496,12 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
   .contents-group li > a:has(> .contents-number) > .contents-current-label { grid-column: 2; grid-row: 2; }
   .contents-group li > a:has(> .contents-number) .contents-zh-chapter-prefix { display: none; }
 }
+
+/* Keep the four-character Chinese bibliography title together on touch phones. */
+@media (max-width: 44rem) and (hover: none) and (pointer: coarse) {
+  .book-bibliography-page h1 > [data-language="zh"] {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+}
