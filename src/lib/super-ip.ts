@@ -25,6 +25,7 @@ type EditionImage = {
 };
 type CaseCopy = Record<Language, { title: string; text: string }>;
 const caseCards: Record<string, CaseCopy> = originalCaseCards;
+const hiddenChapterOneArt = new Set(["01-027.png", "01-029.png", "01-031.png"]);
 const zhNumbers = ["一", "二", "三", "四", "五", "六", "七"];
 
 function localizedTable(block: string, mode: Language) {
@@ -161,6 +162,15 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
         if (!metadata) throw new Error("010: missing preview metadata for " + image[2]);
         for (const lang of ["en", "zh"] as const) {
           const label = alt[lang === "zh" ? 1 : 0] ?? alt[0];
+          if (slug === "chapter-1" && hiddenChapterOneArt.has(image[2])) {
+            const caseText = caseCards[image[2]]?.[lang]?.text;
+            if (!caseText) throw new Error("010: missing substantive case caption for " + image[2]);
+            contents[lang].push(caseText);
+            if (lang === "zh") previewMarkupDeltaZh += caseText.length -
+              ('<figure class="edition-figure"><img src="' + mediaDir + image[2] +
+                '" alt="' + escapeHtml(label) + '" loading="lazy" decoding="async"></figure>').length;
+            continue;
+          }
           const figure = editionFigure(mediaDir, image[2], metadata, label, lang);
           contents[lang].push(figure);
           if (lang === "zh") {
