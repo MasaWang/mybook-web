@@ -610,3 +610,21 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
     text-underline-offset: .15em;
   }
 }
+
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-figure { margin-bottom: .9rem; }
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure {
+  border-block: 1px solid var(--line);
+  margin-block: 0 1.6rem;
+}
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure summary {
+  cursor: pointer;
+  padding-block: .5rem;
+  font-weight: 600;
+}
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure summary:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 3px;
+}
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure .edition-table {
+  margin-block: 0 .7rem;
+}

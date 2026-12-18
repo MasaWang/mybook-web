@@ -50,6 +50,36 @@ const approvedIdentityTable = `| Identity Dimension<br>身份維度 | Fundamenta
 | Creative Identity<br>創造身份 | How and what do we create?<br>我們如何創造，又創造什麼？ |
 | Cultural Identity<br>文化身份 | What shared meaning do we bring into people's lives?<br>我們為人類生活帶來什麼共同意義？ |`;
 
+// Web companion to the pinned chapter. The diagram must not silently outlive a change to the table.
+const storyElementsTable = `| Element<br>要素 | Role<br>核心作用 |
+| --- | --- |
+| Attention<br>流量與注意力 | Makes the IP visible<br>使人看見 |
+| Personality<br>人格 | Creates an emotional connection<br>使人產生情感 |
+| Philosophy<br>思想 | Gives people something to identify with<br>使人產生認同 |
+| Narrative<br>故事 | Helps people understand and remember<br>使人理解與記憶 |
+| Product<br>產品 | Lets people experience the value firsthand<br>使價值得以體驗 |
+| Culture<br>文化 | Turns identification into a shared consciousness<br>使認同成為共同意識 |
+| System<br>系統 | Keeps generating value<br>使價值持續生成 |`;
+
+function storyExperience(table: string, lang: Language, base: string) {
+  const description = lang === "en"
+    ? "From Story to Experience: A story sparks interest, people try the product, their experience becomes a story of their own, and someone else hears it and wants to try."
+    : "從故事到體驗：故事引起興趣，人們嘗試產品，體驗變成自己的故事，聽到的人也想試一試。";
+  const open = lang === "en" ? "View original diagram" : "查看原圖";
+  const heading = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
+  const asset = base + "/editorial-diagrams/oceanai-super-ip/story-to-experience-" + lang;
+  return '<div class="edition-story" data-story-lang="' + lang + '">' +
+    '<figure class="edition-identity-figure edition-story-figure">' +
+      '<a href="' + asset + '.png" aria-label="' + escapeHtml(open + ": " + description) + '">' +
+        '<img src="' + asset + '.webp" width="1672" height="941" loading="lazy" decoding="async" alt="' + escapeHtml(description) + '">' +
+        '<span class="edition-identity-original-label" aria-hidden="true">' + open + ' ↗</span>' +
+      '</a></figure>' +
+    '<details class="edition-story-disclosure"><summary>' + heading + '</summary>' +
+      '<div class="edition-table" tabindex="0" role="region" aria-label="' + heading + '">\n' + table + '</div>' +
+    '</details>' +
+  '</div>';
+}
+
 function identityDiagram(table: string, lang: Language, base: string) {
   const title = lang === "en" ? "Core Identity" : "核心身份";
   const open = lang === "en" ? "View original diagram" : "查看原圖";
@@ -99,6 +129,9 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
   if (identityTables.length !== 1 || identityTables[0] !== approvedIdentityTable) {
     throw new Error("010: Core Identity source table must match the approved diagram");
   }
+  if (blocks.filter((block) => block === storyElementsTable).length !== 1) {
+    throw new Error("010: seven elements source table must match Chapter 1 diagram placement");
+  }
   const starts = units.map(([, en, zh]) => {
     const expected = "## " + en + "｜" + zh;
     const start = blocks.indexOf(expected);
@@ -146,7 +179,17 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
           contents.zh.push(block);
         }
       } else if (block.startsWith("|") && block.endsWith("|")) {
-        if (slug === "chapter-2" && block === approvedIdentityTable) {
+        if (slug === "chapter-1" && block === storyElementsTable) {
+          for (const lang of ["en", "zh"] as const) {
+            const html = marked.parse(localizedTable(block, lang)) as string;
+            const story = storyExperience(html, lang, base);
+            contents[lang].push(story);
+            if (lang === "zh") {
+              const previous = '<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + html + "</div>";
+              previewMarkupDeltaZh += story.length - previous.length;
+            }
+          }
+        } else if (slug === "chapter-2" && block === approvedIdentityTable) {
           for (const lang of ["en", "zh"] as const) {
             const html = marked.parse(localizedTable(block, lang)) as string;
             const figure = identityDiagram(html, lang, base);

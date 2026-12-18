@@ -107,6 +107,19 @@ if (existsSync(superIp)) {
   if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
   if (caseCaptions !== 6) failures.push("010 must render three mobile case captions in each language");
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
+  const chapterOne = getHtml(superIp, "read", "chapter-1");
+  for (const lang of ["en", "zh"]) {
+    const asset = "story-to-experience-" + lang;
+    const title = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
+    const section = chapterOne.match(new RegExp('data-story-lang="' + lang + '"[\\s\\S]*?<\\/details>', "u"))?.[0] ?? "";
+    const table = section.match(/<tbody>([\s\S]*?)<\/tbody>/u)?.[1] ?? "";
+    if (!section.includes("/" + asset + ".webp") || !section.includes("/" + asset + ".png") ||
+        !section.includes('<details class="edition-story-disclosure"><summary>' + title + "</summary>") ||
+        [...table.matchAll(/<tr>/gu)].length !== 7) failures.push("010 Chapter 1 missing Story to Experience diagram or matching seven-element disclosure: " + lang);
+    for (const extension of ["webp", "png"]) {
+      if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", asset + "." + extension))) failures.push("010 missing packaged chapter illustration: " + asset + "." + extension);
+    }
+  }
   const chapterTwo = getHtml(superIp, "read", "chapter-2");
   for (const lang of ["en", "zh"]) {
     const illustration = "core-identity-" + lang;
