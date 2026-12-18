@@ -74,9 +74,10 @@ function storyExperience(table: string, lang: Language, base: string) {
         '<img src="' + asset + '.svg" width="760" height="427" loading="lazy" decoding="async" alt="' + escapeHtml(description) + '">' +
         '<span class="edition-identity-original-label" aria-hidden="true">' + open + ' ↗</span>' +
       '</a></figure>' +
-    '<details class="edition-story-disclosure"><summary>' + heading + '</summary>' +
-      '<div class="edition-table" tabindex="0" role="region" aria-label="' + heading + '">\n' + table + '</div>' +
-    '</details>' +
+    '<div class="edition-story-table">' +
+      '<h4 id="edition-story-table-' + lang + '">' + heading + '</h4>' +
+      '<div class="edition-table" role="region" aria-labelledby="edition-story-table-' + lang + '">\n' + table + '</div>' +
+    '</div>' +
   '</div>';
 }
 

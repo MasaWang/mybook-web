@@ -612,19 +612,17 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
 }
 
 .reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-figure { margin-bottom: .9rem; }
-.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure {
-  border-block: 1px solid var(--line);
-  margin-block: 0 1.6rem;
+/* The explanatory table follows the figure; match the reader's existing table typography. */
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table {
+  margin-block: 1.15rem 1.75rem;
 }
-.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure summary {
-  cursor: pointer;
-  padding-block: .5rem;
-  font-weight: 600;
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table h4 {
+  margin: 0 0 .65rem;
+  font-size: 1rem;
 }
-.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure summary:focus-visible {
-  outline: 2px solid var(--sea);
-  outline-offset: 3px;
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table .edition-table {
+  margin: 0;
 }
-.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-disclosure .edition-table {
-  margin-block: 0 .7rem;
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table :is(td, th) {
+  overflow-wrap: break-word;
 }

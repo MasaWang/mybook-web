@@ -111,13 +111,13 @@ if (existsSync(superIp)) {
   for (const lang of ["en", "zh"]) {
     const asset = "story-to-experience-v2-" + lang;
     const title = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
-    const section = chapterOne.match(new RegExp('data-story-lang="' + lang + '"[\\s\\S]*?<\\/details>', "u"))?.[0] ?? "";
+    const section = chapterOne.match(new RegExp('data-story-lang="' + lang + '"[\\s\\S]*?<\\/table>', "u"))?.[0] ?? "";
     const table = section.match(/<tbody>([\s\S]*?)<\/tbody>/u)?.[1] ?? "";
     const assetUrl = "/editorial-diagrams/oceanai-super-ip/" + asset + ".svg";
     const destinations = [...section.matchAll(/(?:href|src)="([^"]+)"/gu)].map((match) => match[1]);
     if (destinations.length !== 2 || !destinations.every((url) => url.endsWith(assetUrl)) ||
-        !section.includes('<details class="edition-story-disclosure"><summary>' + title + "</summary>") ||
-        [...table.matchAll(/<tr>/gu)].length !== 7) failures.push("010 Chapter 1 missing Story to Experience diagram or matching seven-element disclosure: " + lang);
+        !section.includes('<div class="edition-story-table"><h4 id="edition-story-table-' + lang + '">' + title + "</h4>") || section.includes("<details") ||
+        [...table.matchAll(/<tr>/gu)].length !== 7) failures.push("010 Chapter 1 missing Story to Experience diagram or matching seven-element table: " + lang);
     if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", asset + ".svg"))) failures.push("010 missing packaged chapter illustration: " + asset + ".svg");
   }
   const chapterTwo = getHtml(superIp, "read", "chapter-2");
