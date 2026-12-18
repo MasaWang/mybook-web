@@ -41,6 +41,29 @@ function localizedTable(block: string, mode: Language) {
   }).join("\n");
 }
 
+// The visual edition must never mask substantive edits to the pinned table.
+const identityHeading = "| Identity Dimension<br>身份維度 | Fundamental Question<br>根本問題 |";
+const approvedIdentityTable = `| Identity Dimension<br>身份維度 | Fundamental Question<br>根本問題 |
+| --- | --- |
+| Intellectual Identity<br>思想身份 | How do we understand the world?<br>我們如何理解世界？ |
+| Ethical Identity<br>價值身份 | What do we believe is worth pursuing?<br>我們認為什麼值得追求？ |
+| Creative Identity<br>創造身份 | How and what do we create?<br>我們如何創造，又創造什麼？ |
+| Cultural Identity<br>文化身份 | What shared meaning do we bring into people's lives?<br>我們為人類生活帶來什麼共同意義？ |`;
+
+function identityDiagram(table: string, lang: Language, base: string) {
+  const title = lang === "en" ? "Core Identity" : "核心身份";
+  const open = lang === "en" ? "View original diagram" : "查看原圖";
+  const asset = base + "/editorial-diagrams/oceanai-super-ip/core-identity-" + lang;
+  return '<div class="edition-identity" data-identity-lang="' + lang + '">' +
+    '<div class="edition-identity-source edition-table" role="region" aria-label="' + title + '">\n' + table + '</div>' +
+    '<figure class="edition-identity-desktop">' +
+      '<a href="' + asset + '.png" aria-label="' + open + ': ' + title + '">' +
+        '<img src="' + asset + '.webp" width="1672" height="941" loading="lazy" decoding="async" alt="' + title + '">' +
+      '</a></figure>' +
+    '<a class="edition-identity-mobile" href="' + asset + '.png">' + open + ' ↗</a>' +
+  '</div>';
+}
+
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -72,6 +95,10 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
   const images = JSON.parse(readFileSync(join(sourceRoot, "media.json"), "utf8")) as Record<string, EditionImage>;
   const mediaDir = base + "/manuscript-media/" + bookSlug + "/";
   const blocks = source.split(/\n[ \t]*\n/u).map((block) => block.trim()).filter(Boolean);
+  const identityTables = blocks.filter((block) => block.startsWith(identityHeading));
+  if (identityTables.length !== 1 || identityTables[0] !== approvedIdentityTable) {
+    throw new Error("010: Core Identity source table must match the approved diagram");
+  }
   const starts = units.map(([, en, zh]) => {
     const expected = "## " + en + "｜" + zh;
     const start = blocks.indexOf(expected);
@@ -119,8 +146,20 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
           contents.zh.push(block);
         }
       } else if (block.startsWith("|") && block.endsWith("|")) {
-        contents.en.push('<div class="edition-table" tabindex="0" role="region" aria-label="Table">\n' + marked.parse(localizedTable(block, "en")) + "</div>");
-        contents.zh.push('<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + marked.parse(localizedTable(block, "zh")) + "</div>");
+        if (slug === "chapter-2" && block === approvedIdentityTable) {
+          for (const lang of ["en", "zh"] as const) {
+            const html = marked.parse(localizedTable(block, lang)) as string;
+            const figure = identityDiagram(html, lang, base);
+            contents[lang].push(figure);
+            if (lang === "zh") {
+              const previous = '<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + html + "</div>";
+              previewMarkupDeltaZh += figure.length - previous.length;
+            }
+          }
+        } else {
+          contents.en.push('<div class="edition-table" tabindex="0" role="region" aria-label="Table">\n' + marked.parse(localizedTable(block, "en")) + "</div>");
+          contents.zh.push('<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + marked.parse(localizedTable(block, "zh")) + "</div>");
+        }
       } else {
         if (/!\[|<\/?[a-z]|^#{1,6} /iu.test(block)) throw new Error("010: unexpected markup in " + slug);
         const lang = proseIndex++ % 2 ? "zh" : "en";

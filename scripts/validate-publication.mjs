@@ -107,6 +107,21 @@ if (existsSync(superIp)) {
   if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
   if (caseCaptions !== 6) failures.push("010 must render three mobile case captions in each language");
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
+  const chapterTwo = getHtml(superIp, "read", "chapter-2");
+  for (const lang of ["en", "zh"]) {
+    const illustration = "core-identity-" + lang;
+    const diagrams = [...chapterTwo.matchAll(/data-identity-lang="(en|zh)"[\s\S]*?<\/figure>/gu)].filter((match) => match[1] === lang);
+    if (diagrams.length !== 1 || !diagrams[0][0].includes("/" + illustration + ".webp") ||
+        !diagrams[0][0].includes("/" + illustration + ".png") || !diagrams[0][0].includes("<table>")) {
+      failures.push("010 missing matching Core Identity diagram or source table: " + lang);
+    }
+    for (const extension of ["webp", "png"]) {
+      if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", illustration + "." + extension))) {
+        failures.push("010 missing packaged Core Identity graphic: " + illustration + "." + extension);
+      }
+    }
+  }
+
 }
 if (failures.length) {
   console.error(`Publication validation failed:\n${failures.map((failure) => `- ${failure}`).join("\n")}`);

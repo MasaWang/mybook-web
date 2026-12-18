@@ -580,3 +580,33 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
   }
   .reader[data-book="oceanai-super-ip"] .edition-case-caption strong { display: block; margin-bottom: .3rem; }
 }
+
+.reader[data-book="oceanai-super-ip"] .edition-identity-desktop { display: none; }
+.reader[data-book="oceanai-super-ip"] .edition-identity-mobile {
+  display: block;
+  width: fit-content;
+  min-height: 26px;
+  margin: -.6rem 0 1.5rem auto;
+  font-size: .82rem;
+  text-underline-offset: .15em;
+}
+@media (min-width: 769px) {
+  .reader[data-book="oceanai-super-ip"] .edition-identity-source {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-identity-mobile { display: none; }
+  .reader[data-book="oceanai-super-ip"] .edition-identity-desktop { display: block; margin: 2rem 0; }
+  .reader[data-book="oceanai-super-ip"] .edition-identity-desktop a { display: block; }
+  .reader[data-book="oceanai-super-ip"] .edition-identity-desktop a:focus-visible {
+    outline: 2px solid var(--sea);
+    outline-offset: 4px;
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-identity-desktop img { display: block; width: 100%; }
+}
