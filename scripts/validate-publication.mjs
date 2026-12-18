@@ -90,7 +90,7 @@ if (existsSync(superIp)) {
       tables += [...section.matchAll(/<table>/gu)].length;
     }
   }
-  if (imageRefs.length !== 38 || new Set(imageRefs).size !== 19) failures.push("010 must render all 19 images in both languages");
+  if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
 }
 if (failures.length) {

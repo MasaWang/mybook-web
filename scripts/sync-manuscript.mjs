@@ -32,7 +32,7 @@ for (const manifest of manifests) {
       const sourceText = readFileSync(join(source, name), "utf8");
       const files = [...sourceText.matchAll(/!\[[^\]\n]*\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)/giu)]
         .map((match) => match[1]);
-      if (files.length !== 19 || new Set(files).size !== 19) throw new Error(`${manifest.slug}: expected 19 distinct original image references`);
+      if (files.length !== 20 || new Set(files).size !== 20 || !files.some((file) => file.endsWith("oceanai-creative-dna-white.png"))) throw new Error(`${manifest.slug}: expected 20 distinct image references including Creative DNA`);
       const generated = new URL(`${manifest.slug}/`, contentDirectory);
       const published = new URL(`${manifest.slug}/`, publicMedia);
       for (const filename of files) {
