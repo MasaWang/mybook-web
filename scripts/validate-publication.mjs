@@ -104,11 +104,10 @@ if (existsSync(superIp)) {
       tables += [...section.matchAll(/<table>/gu)].length;
     }
   }
-  if (imageRefs.length !== 34 || new Set(imageRefs).size !== 17 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 17 remaining source images, including Creative DNA, in both languages");
-  if (caseCaptions !== 0) failures.push("010 must not render the retired case figures");
+  if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
+  if (caseCaptions !== 6) failures.push("010 must render three mobile case captions in each language");
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
   const chapterOne = getHtml(superIp, "read", "chapter-1");
-  if (/\/manuscript-media\/oceanai-super-ip\/01-(027|029|031)[.-]/u.test(chapterOne)) failures.push("010 Chapter 1 must not render the Disney, Apple or LEGO images");
   for (const lang of ["en", "zh"]) {
     const asset = "story-to-experience-" + lang;
     const title = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
