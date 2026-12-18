@@ -13,9 +13,9 @@ const books = getBookManifests();
     </header>
     <div class="library-list" aria-label="目前書目">
       <p class="library-label"><span data-language="en">CURRENT BOOKS</span><span data-language="zh">目前書目</span></p>
-      {books.map((book) => (
+      {books.map((book, index) => (
         <article class="library-entry">
-          <span class="library-number">01.</span>
+          <span class="library-number">{String(index + 1).padStart(2, "0")}.</span>
           <div class="library-title">
             <h2><a href={`${base}/books/${book.slug}/`}><span lang="en" data-language="en">{book.titleEn}</span><span lang="zh-Hant" data-language="zh">{book.title}</span></a></h2>
             <span>{book.author}</span>

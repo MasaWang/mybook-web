@@ -10,6 +10,7 @@ interface Props { book: BookManifest }
 const { book } = Astro.props;
 const units = getBookUnits(book.slug);
 const first = units[0];
+const isSuperIp = book.source.format === "edition-010";
 const sourceRevision = getSourceRevision(book.slug);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const bookUrl = new URL(`${base}/books/${book.slug}/`, Astro.site).href;
@@ -36,7 +37,7 @@ const structuredData = {
         <div><dt><span data-language="en">STATUS</span><span data-language="zh">狀態</span></dt><dd><span data-language="en">{book.publication.statusLabelEn} / OPEN ACCESS</span><span data-language="zh">{book.publication.statusLabel} / 開放閱讀</span></dd></div>
         <div><dt><span data-language="en">DATE</span><span data-language="zh">更新日期</span></dt><dd><time datetime={book.publication.updated}>{book.publication.updated}</time></dd></div>
         <div><dt><span data-language="en">LANGUAGE</span><span data-language="zh">語言</span></dt><dd>{book.languageLabel}</dd></div>
-        <div><dt><span data-language="en">STRUCTURE</span><span data-language="zh">結構</span></dt><dd>{book.partCount} <span data-language="en">PARTS / {units.length} READING UNITS</span><span data-language="zh">部 / {units.length} 個閱讀單元</span></dd></div>
+        <div><dt><span data-language="en">STRUCTURE</span><span data-language="zh">結構</span></dt><dd>{book.partCount} <span data-language="en">{isSuperIp ? "CHAPTERS" : "PARTS"} / {units.length} READING UNITS</span><span data-language="zh">{isSuperIp ? "章" : "部"} / {units.length} 個閱讀單元</span></dd></div>
         <div><dt><span data-language="en">VERSION</span><span data-language="zh">版本</span></dt><dd>{book.publication.version}{sourceRevision && <> / <code>{sourceRevision.revision.slice(0, 12)}</code></>}</dd></div>
       </dl>
       <p aria-hidden="true">================================================</p>
@@ -49,7 +50,7 @@ const structuredData = {
         <p class="book-author">{book.author}</p>
       </div>
       <aside class="book-question" aria-label="本書核心問題">
-        <p class="thought-label">WS-CORE-001</p>
+        <p class="thought-label">{isSuperIp ? "IP-CORE-001" : "WS-CORE-001"}</p>
         <p class="book-core-question"><span lang="en" data-language="en">{book.coreQuestionEn}</span><span lang="zh-Hant" data-language="zh">{book.coreQuestion}</span></p>
       </aside>
     </div>
@@ -59,6 +60,10 @@ const structuredData = {
     <div class="book-action-cell"><p class="eyebrow"><span data-language="en">02. EXPLORE THE WORK</span><span data-language="zh">02. 瀏覽全書結構</span></p><a class="secondary-link" href={`${base}/books/${book.slug}/contents/`}><span data-language="en">VIEW FULL CONTENTS</span><span data-language="zh">查看完整目錄</span><span>↗</span></a></div>
     <div class="book-action-cell"><p class="eyebrow"><span data-language="en">03. RETURN TO THE TEXT</span><span data-language="zh">03. 返回閱讀位置</span></p><a class="secondary-link" href={`${base}/books/${book.slug}/read/${first.slug}/`} data-continue-book={book.slug}><span data-language="en">CONTINUE READING</span><span data-language="zh">繼續閱讀</span><span>→</span></a></div>
   </section>
+  {isSuperIp ? <section class="book-statement shell">
+    <p class="eyebrow"><span data-language="en">ABOUT THIS BOOK</span><span data-language="zh">關於本書</span></p>
+    <div class="book-statement-copy"><p><span data-language="en">{book.descriptionEn}</span><span data-language="zh">{book.description}</span></p></div>
+  </section> : <>
   <section class="book-statement shell">
     <p class="eyebrow"><span data-language="en">CORE PROPOSITION</span><span data-language="zh">本書核心觀點</span></p>
     <div class="book-statement-copy">
@@ -88,4 +93,5 @@ const structuredData = {
       <span class="book-related-arrow" aria-hidden="true">↗</span>
     </article>
   </section>
+  </>}
 </BaseLayout>

@@ -1,0 +1,99 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { marked } from "marked";
+import type { ReadingUnit } from "./book";
+
+const units = [
+  ["opening", "A Question for OceanAI", "從一個問題開始"],
+  ["chapter-1", "The Nature of Super IP", "超級 IP 的本質"],
+  ["chapter-2", "OceanAI’s Open Future", "OceanAI 開放的未來", "OceanAI Super IP", "OceanAI 超級 IP"],
+  ["chapter-3", "Intellectual Creation", "思想創造"],
+  ["chapter-4", "Engineering Creation", "工程創造"],
+  ["chapter-5", "Product Creation", "產品創造"],
+  ["chapter-6", "Cultural Creation", "文化創造"],
+  ["chapter-7", "Continuous Creation", "持續創造"],
+  ["closing", "An Open Future", "開放的未來"],
+] as const;
+type Language = "en" | "zh";
+const zhNumbers = ["一", "二", "三", "四", "五", "六", "七"];
+
+function localizedTable(block: string, mode: Language) {
+  return block.split("\n").map((line, index) => {
+    if (index === 1) return line;
+    const cells = line.slice(1, -1).split(/(?<!\\)\|/u);
+    return "| " + cells.map((cell) => {
+      const value = cell.trim();
+      const bilingual = value.match(/^(.+?)<br\s*\/?>\s*(.+)$/iu)
+        ?? (index === 0 ? value.match(/^(.+?)\s+([\u3400-\u9fff].+)$/u) : null);
+      if (!bilingual) throw new Error("010: unexpected unpaired table label: " + value);
+      return mode === "en" ? bilingual[1] : bilingual[2];
+    }).join(" | ") + " |";
+  }).join("\n");
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: string): ReadingUnit[] {
+  const source = readFileSync(join(sourceRoot, "OceanAI-010.md"), "utf8").replace(/\r\n/g, "\n").trim();
+  const blocks = source.split(/\n[ \t]*\n/u).map((block) => block.trim()).filter(Boolean);
+  const starts = units.map(([, en, zh]) => {
+    const expected = "## " + en + "｜" + zh;
+    const start = blocks.indexOf(expected);
+    if (start < 0 || blocks.lastIndexOf(expected) !== start) throw new Error("010: missing or duplicate heading " + expected);
+    return start;
+  });
+  if (starts.some((start, index) => index > 0 && start <= starts[index - 1])) throw new Error("010: chapter order changed");
+  return units.map((item, index) => {
+    const [slug, en, zh] = item;
+    const readTitleEn = item.length === 5 ? item[3] : en;
+    const readTitleZh = item.length === 5 ? item[4] : zh;
+    const chapter = slug.startsWith("chapter-");
+    const title = (chapter ? "Chapter " + index + ": " : "") + readTitleEn + "｜" +
+      (chapter ? "第" + zhNumbers[index - 1] + "章：" : "") + readTitleZh;
+    const contents: Record<Language, string[]> = { en: [], zh: [] };
+    let proseIndex = 0;
+    const input = blocks.slice(starts[index] + (item.length === 5 ? 0 : 1), starts[index + 1] ?? blocks.length);
+    for (const [blockIndex, block] of input.entries()) {
+      const heading = block.match(/^(#{2,6} )([^｜\n]+)｜([^\n]+)$/u);
+      const image = block.match(/^!\[([^\]\n]+)\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)$/iu);
+      if (image) {
+        if (!existsSync(join(sourceRoot, "media", image[2]))) throw new Error("010: missing image " + image[2]);
+        const alt = image[1].split("｜");
+        const src = base + "/manuscript-media/" + bookSlug + "/" + image[2];
+        for (const lang of ["en", "zh"] as const) {
+          const label = alt[lang === "zh" ? 1 : 0] ?? alt[0];
+          contents[lang].push('<figure class="edition-figure"><img src="' + escapeHtml(src) + '" alt="' +
+            escapeHtml(label) + '" loading="lazy" decoding="async"></figure>');
+        }
+      } else if (heading || block === "---") {
+        if (proseIndex % 2) throw new Error("010: unpaired paragraph before divider in " + slug);
+        if (heading) {
+          contents.en.push(heading[1] + heading[2]);
+          contents.zh.push(heading[1] + heading[3]);
+        } else if (blockIndex !== input.length - 1) {
+          contents.en.push(block);
+          contents.zh.push(block);
+        }
+      } else if (block.startsWith("|") && block.endsWith("|")) {
+        contents.en.push('<div class="edition-table" tabindex="0" role="region" aria-label="Table">\n' + marked.parse(localizedTable(block, "en")) + "</div>");
+        contents.zh.push('<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + marked.parse(localizedTable(block, "zh")) + "</div>");
+      } else {
+        if (/!\[|<\/?[a-z]|^#{1,6} /iu.test(block)) throw new Error("010: unexpected markup in " + slug);
+        const lang = proseIndex++ % 2 ? "zh" : "en";
+        if (lang === "zh" && !/[\u3400-\u9fff]/u.test(block)) throw new Error("010: expected Chinese paragraph in " + slug);
+        if (lang === "en" && /^[*_>\s]*[\u3400-\u9fff]/u.test(block)) throw new Error("010: expected English paragraph in " + slug);
+        contents[lang].push(block);
+      }
+    }
+    if (proseIndex === 0 || proseIndex % 2) throw new Error("010: unexpected paragraph count in " + slug);
+    return {
+      slug, title, label: title,
+      part: slug === "opening" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
+      minutes: Math.max(1, Math.ceil(contents.zh.join("").length / 450)),
+      hasBilingualContent: true,
+      content: { introHtml: "", enHtml: marked.parse(contents.en.join("\n\n")) as string, zhHtml: marked.parse(contents.zh.join("\n\n")) as string },
+    };
+  });
+}

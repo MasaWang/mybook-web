@@ -10,6 +10,8 @@ const manifests = readdirSync(booksDirectory)
   .filter((name) => name.endsWith(".json"))
   .map((name) => JSON.parse(readFileSync(new URL(name, booksDirectory), "utf8")));
 const revisions = [];
+const publicMedia = new URL("../public/manuscript-media/", import.meta.url);
+rmSync(publicMedia, { recursive: true, force: true });
 
 rmSync(contentDirectory, { recursive: true, force: true });
 
@@ -25,7 +27,23 @@ for (const manifest of manifests) {
     execFileSync("git", ["-C", temporary, "checkout", "--quiet", "--detach", "FETCH_HEAD"], { stdio: "inherit" });
     const source = join(temporary, manifest.source.directory);
     if (!existsSync(source)) throw new Error(`${manifest.slug} 找不到來源目錄：${manifest.source.directory}`);
-    cpSync(source, new URL(`${manifest.slug}/`, contentDirectory), { recursive: true });
+    if (manifest.source.format === "edition-010") {
+      const name = "OceanAI-010.md";
+      const sourceText = readFileSync(join(source, name), "utf8");
+      const files = [...sourceText.matchAll(/!\[[^\]\n]*\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)/giu)]
+        .map((match) => match[1]);
+      if (files.length !== 19 || new Set(files).size !== 19) throw new Error(`${manifest.slug}: expected 19 distinct original image references`);
+      const generated = new URL(`${manifest.slug}/`, contentDirectory);
+      const published = new URL(`${manifest.slug}/`, publicMedia);
+      for (const filename of files) {
+        const asset = join(source, "media", filename);
+        cpSync(asset, new URL(`media/${filename}`, generated));
+        cpSync(asset, new URL(filename, published));
+      }
+      cpSync(join(source, name), new URL(name, generated));
+    } else {
+      cpSync(source, new URL(`${manifest.slug}/`, contentDirectory), { recursive: true });
+    }
 
     const revision = execFileSync("git", ["-C", temporary, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
     if (manifest.source.revision && revision !== manifest.source.revision) {

@@ -1,0 +1,29 @@
+{
+  "slug": "oceanai-super-ip",
+  "title": "OceanAI 超級 IP",
+  "titleEn": "OceanAI Super IP",
+  "subtitle": "一個世界觀，四種創造",
+  "subtitleEn": "A Worldview in Four Forms of Creation",
+  "coreQuestion": "人們透過 OceanAI 這個 IP，能看見什麼、理解什麼、親身感受到什麼？",
+  "coreQuestionEn": "What can people see, understand, and experience firsthand through OceanAI?",
+  "author": "OceanAI",
+  "description": "從思想、工程、產品與文化四種創造，認識 OceanAI 想打造的超級 IP。",
+  "descriptionEn": "Explore OceanAI’s Super IP through intellectual, engineering, product, and cultural creation.",
+  "languageLabel": "English / 繁體中文",
+  "partCount": 7,
+  "defaultReadingMode": "en",
+  "publication": {
+    "status": "Editorial proof",
+    "statusLabel": "編輯校樣",
+    "statusLabelEn": "Editorial proof",
+    "version": "010",
+    "updated": "2026-12-17"
+  },
+  "source": {
+    "repository": "https://github.com/MasaWang/MYBOOK.git",
+    "ref": "main",
+    "revision": "f25830652b078592e0a9d0d5b8d2bc823899d762",
+    "directory": "10-OceanAI超級IP/010",
+    "format": "edition-010"
+  }
+}

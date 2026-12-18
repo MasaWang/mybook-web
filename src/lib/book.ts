@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { marked } from "marked";
+import { getSuperIpUnits } from "./super-ip";
 
 const projectRoot = process.cwd();
 const booksRoot = join(projectRoot, "src/books");
@@ -23,7 +24,7 @@ export type BookManifest = {
   partCount: number;
   defaultReadingMode: ReadingMode;
   publication: { status: string; statusLabel: string; statusLabelEn: string; version: string; updated: string };
-  source: { repository: string; ref: string; revision?: string; directory: string };
+  source: { repository: string; ref: string; revision?: string; directory: string; format?: "edition-010" };
 };
 
 export type ReadingUnit = {
@@ -54,7 +55,7 @@ export function getBookManifests(): BookManifest[] {
   return readdirSync(booksRoot)
     .filter((name) => name.endsWith(".json"))
     .map((name) => JSON.parse(readFileSync(join(booksRoot, name), "utf8")) as BookManifest)
-    .sort((a, b) => a.title.localeCompare(b.title, "zh-Hant"));
+    .sort((a, b) => Number(b.slug === "wisdom-sea") - Number(a.slug === "wisdom-sea") || a.title.localeCompare(b.title, "zh-Hant"));
 }
 
 export function getBookManifest(slug: string) {
@@ -438,6 +439,9 @@ function indexedBookUnit(markdown: string, slug: string, part: string): ReadingU
 
 export function getBookUnits(bookSlug: string): ReadingUnit[] {
   const sourceRoot = join(contentRoot, bookSlug);
+  if (getBookManifest(bookSlug)?.source.format === "edition-010") {
+    return getSuperIpUnits(sourceRoot, bookSlug, import.meta.env.BASE_URL.replace(/\/$/, ""));
+  }
   const indexed = indexedBookUnits(sourceRoot);
   if (indexed) return indexed;
   const candidates = filesBelow(sourceRoot)

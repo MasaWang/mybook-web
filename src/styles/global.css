@@ -519,3 +519,9 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
     word-break: keep-all;
   }
 }
+
+.reader[data-book="oceanai-super-ip"] .edition-figure { margin: 2rem 0; }
+.reader[data-book="oceanai-super-ip"] .edition-figure img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.reader[data-book="oceanai-super-ip"] .edition-table { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }
+.reader[data-book="oceanai-super-ip"] .edition-table table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.reader[data-book="oceanai-super-ip"] .edition-table :is(td, th) { padding: .45rem .6rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--muted); }
