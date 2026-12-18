@@ -213,6 +213,22 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       }
     }
     if (proseIndex === 0 || proseIndex % 2) throw new Error("010: unexpected paragraph count in " + slug);
+    if (slug === "chapter-1") {
+      // Website-only Chinese sequence: the original paragraph belongs between the illustration and the table.
+      const original = "一個故事也許讓我們想試試一件產品。用過之後，我們也有了自己的故事可以說。";
+      const closing = "有了這些可以分享的體驗，原先各自的感受才有機會變成共同的認同，也讓下一次創造有了起點。";
+      const figureEnd = '</a></figure>';
+      const figureIndex = contents.zh.findIndex((block) => block.startsWith('<div class="edition-story" data-story-lang="zh">'));
+      const story = contents.zh[figureIndex];
+      if (!story || !story.includes(figureEnd) || contents.zh[figureIndex + 1] !== original ||
+          contents.zh.filter((block) => block === original).length !== 1) {
+        throw new Error("010: unexpected Chapter 1 Chinese story paragraph placement");
+      }
+      const paragraph = (marked.parse(original) as string).trim();
+      contents.zh[figureIndex] = story.replace(figureEnd, figureEnd + paragraph);
+      contents.zh[figureIndex + 1] = closing;
+      previewMarkupDeltaZh += paragraph.length + closing.length - original.length;
+    }
     return {
       slug, title, label: title,
       part: slug === "opening" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
