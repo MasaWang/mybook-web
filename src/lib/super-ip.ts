@@ -67,11 +67,11 @@ function storyExperience(table: string, lang: Language, base: string) {
     : "從故事到體驗：故事引起興趣，人們嘗試產品，體驗變成自己的故事，聽到的人也想試一試。";
   const open = lang === "en" ? "View original diagram" : "查看原圖";
   const heading = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
-  const asset = base + "/editorial-diagrams/oceanai-super-ip/story-to-experience-v3-" + lang;
+  const asset = base + "/editorial-diagrams/oceanai-super-ip/story-to-experience-" + lang;
   return '<div class="edition-story" data-story-lang="' + lang + '">' +
     '<figure class="edition-identity-figure edition-story-figure">' +
-      '<a href="' + asset + '.svg" aria-label="' + escapeHtml(open + ": " + description) + '">' +
-        '<img src="' + asset + '.svg" width="760" height="427" loading="lazy" decoding="async" alt="' + escapeHtml(description) + '">' +
+      '<a href="' + asset + '.png" aria-label="' + escapeHtml(open + ": " + description) + '">' +
+        '<img src="' + asset + '.webp" width="1672" height="941" loading="lazy" decoding="async" alt="' + escapeHtml(description) + '">' +
         '<span class="edition-identity-original-label" aria-hidden="true">' + open + ' ↗</span>' +
       '</a></figure>' +
     '<div class="edition-story-table">' +
