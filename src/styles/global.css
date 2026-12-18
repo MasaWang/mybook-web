@@ -485,3 +485,13 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
     max-width: 100%;
   }
 }
+
+/* Keep numbered entries compact on phones. Retain the existing tablet and desktop grid. */
+@media (max-width: 44rem) and (hover: none) and (pointer: coarse) {
+  .contents-group li > a:has(> .contents-number) {
+    grid-template-columns: 2ch minmax(0, 1fr) 1rem;
+    column-gap: .55rem;
+  }
+  .contents-group li > a:has(> .contents-number) > b { grid-column: 3; grid-row: 1; }
+  .contents-group li > a:has(> .contents-number) > .contents-current-label { grid-column: 2; grid-row: 2; }
+}
