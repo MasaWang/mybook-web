@@ -64,9 +64,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             const rawNumber = chapter?.[1] ?? slugChapter ?? (unit.slug === "opening" ? "00" : unit.slug === "preface" ? "01" : "—");
             const number = /^\d+$/u.test(rawNumber) ? rawNumber.padStart(2, "0") : rawNumber;
             const titleEn = chapter?.[2] ?? title.en;
+            const titleZh = title.zh || unit.label;
+            const numberedTitleZh = slugChapter && titleZh.match(/^(第[零〇一二三四五六七八九十百千兩\d]+章(?:\s*[：:｜—–－-]+\s*|\s+))(.+)$/u);
             return <li><a href={`${base}/books/${book.slug}/read/${unit.slug}/`} data-unit={unit.slug}>
               {!isFrontMatter && <span class="contents-number">{number}</span>}
-              <strong>{titleEn && <span lang="en" data-language="en">{titleEn}</span>}{(title.zh || unit.label) && <span lang="zh-Hant" data-language="zh">{title.zh || unit.label}</span>}</strong>
+              <strong>{titleEn && <span lang="en" data-language="en">{titleEn}</span>}{titleZh && <span lang="zh-Hant" data-language="zh">{numberedTitleZh ? <><span class="contents-zh-chapter-prefix">{numberedTitleZh[1]}</span>{numberedTitleZh[2]}</> : titleZh}</span>}</strong>
               <span class="contents-current-label"><span data-language="en">CURRENT</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">目前閱讀</span></span>
               <b aria-hidden="true">→</b>
             </a></li>;

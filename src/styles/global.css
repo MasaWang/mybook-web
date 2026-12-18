@@ -494,4 +494,5 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
   }
   .contents-group li > a:has(> .contents-number) > b { grid-column: 3; grid-row: 1; }
   .contents-group li > a:has(> .contents-number) > .contents-current-label { grid-column: 2; grid-row: 2; }
+  .contents-group li > a:has(> .contents-number) .contents-zh-chapter-prefix { display: none; }
 }
