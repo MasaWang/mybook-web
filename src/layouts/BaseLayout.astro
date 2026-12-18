@@ -11,7 +11,10 @@ interface Props {
 const { title, description, structuredData, alternateLanguages = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const books = getBookManifests();
+// The bookshelf presents the full catalog; its header has no book navigation.
+const currentBook = getBookManifests().find((book) =>
+  Astro.url.pathname.startsWith(`${base}/books/${book.slug}/`),
+);
 const socialImage = new URL(`${base}/og-default.svg`, Astro.site);
 const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\u003c") : undefined;
 ---
@@ -61,7 +64,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\
     <header class="site-header shell">
       <a class="brand" href={`${base}/`}>OceanAI Books</a>
       <nav aria-label="主要導覽">
-        {books.map((book) => <a href={`${base}/books/${book.slug}/`} aria-current={Astro.url.pathname.includes(`/books/${book.slug}/`) ? "page" : undefined}><span data-language="en">{book.titleEn}</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{book.title.startsWith("OceanAI") ? <><span class="book-title-latin">OceanAI</span>{book.title.slice("OceanAI".length)}</> : book.title}</span></a>)}
+        {currentBook && <a href={`${base}/books/${currentBook.slug}/`} aria-current={Astro.url.pathname === `${base}/books/${currentBook.slug}/` ? "page" : undefined}><span data-language="en">{currentBook.titleEn}</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{currentBook.title.startsWith("OceanAI") ? <><span class="book-title-latin">OceanAI</span>{currentBook.title.slice("OceanAI".length)}</> : currentBook.title}</span></a>}
         <div class="language-menu">
           <button class="language-trigger" type="button" aria-label="Language / 閱讀語言" aria-haspopup="listbox" aria-expanded="false">
             <Globe2 size={20} strokeWidth={1.5} aria-hidden="true" />
