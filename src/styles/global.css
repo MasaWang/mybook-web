@@ -626,3 +626,11 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
 .reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table :is(td, th) {
   overflow-wrap: break-word;
 }
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table table {
+  display: table;
+  table-layout: fixed;
+  margin: 0;
+}
+.reader[data-book="oceanai-super-ip"][data-unit="chapter-1"] .edition-story-table :is(td, th):first-child {
+  width: 38%;
+}

@@ -109,7 +109,7 @@ if (existsSync(superIp)) {
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
   const chapterOne = getHtml(superIp, "read", "chapter-1");
   for (const lang of ["en", "zh"]) {
-    const asset = "story-to-experience-v2-" + lang;
+    const asset = "story-to-experience-v3-" + lang;
     const title = lang === "en" ? "Seven elements and what they do" : "七項要素與作用";
     const section = chapterOne.match(new RegExp('data-story-lang="' + lang + '"[\\s\\S]*?<\\/table>', "u"))?.[0] ?? "";
     const table = section.match(/<tbody>([\s\S]*?)<\/tbody>/u)?.[1] ?? "";
