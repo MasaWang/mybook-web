@@ -80,17 +80,32 @@ if (existsSync(superIp)) {
     if (!contents.includes('/read/' + unit + '/"')) failures.push("010 contents omits " + unit);
   }
   const imageRefs = [];
+  let caseCaptions = 0;
   let tables = 0;
+  const mediaRoot = join(outputRoot, "manuscript-media", "oceanai-super-ip");
   for (const unit of expectedUnits) {
     const html = getHtml(superIp, "read", unit);
     for (const [section] of html.matchAll(/<section[^>]+data-language="(?:en|zh)"[^>]*>[\s\S]*?<\/section>/gu)) {
-      const expected = [...section.matchAll(/src="[^"]*\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+)"/gu)].map((match) => match[1]);
-      for (const image of expected) if (!existsSync(join(outputRoot, "manuscript-media", "oceanai-super-ip", image))) failures.push("010 image missing in build: " + image);
-      imageRefs.push(...expected);
+      for (const [figure] of section.matchAll(/<figure\b[^>]*class="edition-figure[^"]*"[^>]*>[\s\S]*?<\/figure>/gu)) {
+        const original = figure.match(/class="edition-figure-original" href="[^"]*\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+)" aria-label="[^"]+"/u)?.[1];
+        if (!original || !existsSync(join(mediaRoot, original))) failures.push("010 original image missing in " + unit);
+        else imageRefs.push(original);
+        const img = figure.match(/<img\b[^>]+>/u)?.[0] ?? "";
+        const fallback = img.match(/\bsrc="[^"]*\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+\.webp)"/u)?.[1];
+        const previews = [...figure.matchAll(/\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+\.webp)/gu)].map((match) => match[1]);
+        if (!fallback || !/ width="[1-9]\d*" height="[1-9]\d*"/u.test(img) || !/ loading="lazy"/u.test(img) ||
+            previews.length < 3 || previews.some((preview) => !existsSync(join(mediaRoot, preview)))) failures.push("010 preview or dimensions missing for " + original);
+        if (figure.includes('class="edition-case-caption"')) {
+          caseCaptions++;
+          if (!/<source media="\(max-width: 600px\)" srcset="[^"]+-art\.webp" width="[1-9]\d*" height="[1-9]\d*"/u.test(figure))
+            failures.push("010 mobile artwork preview missing for " + original);
+        }
+      }
       tables += [...section.matchAll(/<table>/gu)].length;
     }
   }
   if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
+  if (caseCaptions !== 6) failures.push("010 must render three mobile case captions in each language");
   if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
 }
 if (failures.length) {

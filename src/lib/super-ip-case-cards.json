@@ -1,0 +1,17 @@
+{
+  "01-027.png": {
+    "crop": { "left": 0, "top": 0, "width": 328, "height": 274 },
+    "en": { "title": "Disney", "text": "Disney brings characters, stories, films, merchandise and physical spaces together in a cultural ecosystem." },
+    "zh": { "title": "Disney｜文化與想像力", "text": "將角色、故事、電影、商品與實體空間組織成文化生態。" }
+  },
+  "01-029.png": {
+    "crop": { "left": 0, "top": 0, "width": 328, "height": 274 },
+    "en": { "title": "Apple", "text": "Apple brings ideas, aesthetics, technology and product experiences together to create a brand that people identify with." },
+    "zh": { "title": "Apple｜創造力與生活方式", "text": "將思想、審美、技術與產品體驗組織成品牌認同。" }
+  },
+  "01-031.png": {
+    "crop": { "left": 0, "top": 0, "width": 328, "height": 274 },
+    "en": { "title": "LEGO", "text": "LEGO offers a language of creation that people can use to keep inventing new things." },
+    "zh": { "title": "LEGO｜共同創造", "text": "提供一套創造語言，讓使用者參與無限延展的創造活動。" }
+  }
+}

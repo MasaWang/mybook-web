@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked } from "marked";
 import type { ReadingUnit } from "./book";
+import originalCaseCards from "./super-ip-case-cards.json";
 
 const units = [
   ["opening", "A Question for OceanAI", "從一個問題開始"],
@@ -15,6 +16,15 @@ const units = [
   ["closing", "An Open Future", "開放的未來"],
 ] as const;
 type Language = "en" | "zh";
+type ImageVariant = { file: string; width: number };
+type EditionImage = {
+  width: number;
+  height: number;
+  variants: ImageVariant[];
+  mobile?: ImageVariant & { height: number };
+};
+type CaseCopy = Record<Language, { title: string; text: string }>;
+const caseCards: Record<string, CaseCopy> = originalCaseCards;
 const zhNumbers = ["一", "二", "三", "四", "五", "六", "七"];
 
 function localizedTable(block: string, mode: Language) {
@@ -35,8 +45,32 @@ function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function editionFigure(dir: string, file: string, image: EditionImage, label: string, lang: Language) {
+  const { width, height, variants, mobile } = image;
+  const desktop = variants.map((variant) => dir + variant.file + " " + variant.width + "w").join(", ");
+  const fallback = variants.find((variant) => variant.width >= 768) ?? variants.at(-1);
+  if (!fallback) throw new Error("010: no generated preview for " + file);
+  const viewFull = lang === "en" ? "View original image" : "查看原圖";
+  const caption = mobile ? caseCards[file]?.[lang] : undefined;
+  const mobileSource = mobile
+    ? '<source media="(max-width: 600px)" srcset="' + dir + mobile.file + '" width="' + mobile.width + '" height="' + mobile.height + '">'
+    : "";
+  return "<figure" + (mobile
+    ? ' class="edition-figure edition-figure--case" style="--edition-case-ratio:' + mobile.width + '/' + mobile.height + '"'
+    : ' class="edition-figure"') + '>' +
+    '<a class="edition-figure-original" href="' + dir + file + '" aria-label="' + escapeHtml(viewFull + ": " + label) + '">' +
+    '<picture>' + mobileSource +
+    '<img src="' + dir + fallback.file + '" srcset="' + desktop + '" sizes="(max-width: 808px) calc(100vw - 40px), 768px" width="' + width + '" height="' + height +
+    '" alt="' + escapeHtml(label) + '" loading="lazy" decoding="async"></picture>' +
+    '<span class="edition-figure-original-label" aria-hidden="true">' + viewFull + ' ↗</span></a>' +
+    (caption ? '<figcaption class="edition-case-caption"><strong>' + escapeHtml(caption.title) + '</strong><span>' +
+      escapeHtml(caption.text) + "</span></figcaption>" : "") + "</figure>";
+}
+
 export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: string): ReadingUnit[] {
   const source = readFileSync(join(sourceRoot, "OceanAI-010.md"), "utf8").replace(/\r\n/g, "\n").trim();
+  const images = JSON.parse(readFileSync(join(sourceRoot, "media.json"), "utf8")) as Record<string, EditionImage>;
+  const mediaDir = base + "/manuscript-media/" + bookSlug + "/";
   const blocks = source.split(/\n[ \t]*\n/u).map((block) => block.trim()).filter(Boolean);
   const starts = units.map(([, en, zh]) => {
     const expected = "## " + en + "｜" + zh;
@@ -54,6 +88,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       (chapter ? "第" + zhNumbers[index - 1] + "章：" : "") + readTitleZh;
     const contents: Record<Language, string[]> = { en: [], zh: [] };
     let proseIndex = 0;
+    let previewMarkupDeltaZh = 0;
     const input = blocks.slice(starts[index] + (item.length === 5 ? 0 : 1), starts[index + 1] ?? blocks.length);
     for (const [blockIndex, block] of input.entries()) {
       const heading = block.match(/^(#{2,6} )([^｜\n]+)｜([^\n]+)$/u);
@@ -61,11 +96,18 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       if (image) {
         if (!existsSync(join(sourceRoot, "media", image[2]))) throw new Error("010: missing image " + image[2]);
         const alt = image[1].split("｜");
-        const src = base + "/manuscript-media/" + bookSlug + "/" + image[2];
+        const metadata = images[image[2]];
+        if (!metadata) throw new Error("010: missing preview metadata for " + image[2]);
         for (const lang of ["en", "zh"] as const) {
           const label = alt[lang === "zh" ? 1 : 0] ?? alt[0];
-          contents[lang].push('<figure class="edition-figure"><img src="' + escapeHtml(src) + '" alt="' +
-            escapeHtml(label) + '" loading="lazy" decoding="async"></figure>');
+          const figure = editionFigure(mediaDir, image[2], metadata, label, lang);
+          contents[lang].push(figure);
+          if (lang === "zh") {
+            // Keep the existing reading-time estimate when only figure markup changes.
+            const previous = '<figure class="edition-figure"><img src="' + mediaDir + image[2] +
+              '" alt="' + escapeHtml(label) + '" loading="lazy" decoding="async"></figure>';
+            previewMarkupDeltaZh += figure.length - previous.length;
+          }
         }
       } else if (heading || block === "---") {
         if (proseIndex % 2) throw new Error("010: unpaired paragraph before divider in " + slug);
@@ -91,7 +133,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     return {
       slug, title, label: title,
       part: slug === "opening" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
-      minutes: Math.max(1, Math.ceil(contents.zh.join("").length / 450)),
+      minutes: Math.max(1, Math.ceil((contents.zh.join("").length - previewMarkupDeltaZh) / 450)),
       hasBilingualContent: true,
       content: { introHtml: "", enHtml: marked.parse(contents.en.join("\n\n")) as string, zhHtml: marked.parse(contents.zh.join("\n\n")) as string },
     };

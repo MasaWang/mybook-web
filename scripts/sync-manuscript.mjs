@@ -2,6 +2,31 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+const caseCards = JSON.parse(readFileSync(new URL("../src/lib/super-ip-case-cards.json", import.meta.url), "utf8"));
+const previewWidths = [480, 768, 1280];
+const webpOptions = { quality: 84, effort: 5, smartSubsample: true };
+
+async function makePreviews(asset, filename, published) {
+  const { width, height } = await sharp(asset).metadata();
+  if (!width || !height) throw new Error("Could not read original dimensions: " + filename);
+  const prefix = filename.slice(0, filename.lastIndexOf("."));
+  const widths = [...new Set(previewWidths.map((size) => Math.min(size, width)))];
+  const variants = [];
+  for (const w of widths) {
+    const file = prefix + "-" + w + ".webp";
+    await sharp(asset).resize({ width: w }).webp(webpOptions).toFile(fileURLToPath(new URL(file, published)));
+    variants.push({ file, width: w });
+  }
+  const crop = caseCards[filename]?.crop;
+  const mobile = crop ? { file: prefix + "-art.webp", width: crop.width, height: crop.height } : undefined;
+  if (crop && mobile) {
+    await sharp(asset).extract(crop).webp(webpOptions).toFile(fileURLToPath(new URL(mobile.file, published)));
+  }
+  return { width, height, variants, mobile };
+}
 
 const booksDirectory = new URL("../src/books/", import.meta.url);
 const contentDirectory = new URL("../src/content-source/", import.meta.url);
@@ -35,12 +60,15 @@ for (const manifest of manifests) {
       if (files.length !== 20 || new Set(files).size !== 20 || !files.some((file) => file.endsWith("oceanai-creative-dna-white.png"))) throw new Error(`${manifest.slug}: expected 20 distinct image references including Creative DNA`);
       const generated = new URL(`${manifest.slug}/`, contentDirectory);
       const published = new URL(`${manifest.slug}/`, publicMedia);
+      const images = {};
       for (const filename of files) {
         const asset = join(source, "media", filename);
         cpSync(asset, new URL(`media/${filename}`, generated));
         cpSync(asset, new URL(filename, published));
+        images[filename] = await makePreviews(asset, filename, published);
       }
       cpSync(join(source, name), new URL(name, generated));
+      writeFileSync(new URL("media.json", generated), JSON.stringify(images));
     } else {
       cpSync(source, new URL(`${manifest.slug}/`, contentDirectory), { recursive: true });
     }

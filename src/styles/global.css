@@ -525,3 +525,58 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
 .reader[data-book="oceanai-super-ip"] .edition-table { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }
 .reader[data-book="oceanai-super-ip"] .edition-table table { width: 100%; border-collapse: collapse; font-size: .9em; }
 .reader[data-book="oceanai-super-ip"] .edition-table :is(td, th) { padding: .45rem .6rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--muted); }
+
+.reader[data-book="oceanai-super-ip"] .edition-figure-original {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+}
+.reader[data-book="oceanai-super-ip"] .edition-figure-original:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 4px;
+}
+.reader[data-book="oceanai-super-ip"] .edition-figure-original picture { display: block; }
+.reader[data-book="oceanai-super-ip"] :is(.edition-figure-original-label, .edition-case-caption) { display: none; }
+@media (min-width: 601px) {
+  .reader[data-book="oceanai-super-ip"] .edition-figure-original:is(:hover, :focus-visible) .edition-figure-original-label {
+    display: block;
+    position: absolute;
+    inset: auto .35rem .35rem auto;
+    padding: .25rem .55rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .2rem;
+    font-size: .8rem;
+  }
+}
+@media (max-width: 600px) {
+  .reader[data-book="oceanai-super-ip"] .edition-figure-original-label {
+    display: block;
+    width: fit-content;
+    margin: .4rem 0 0 auto;
+    min-height: 26px;
+    font-size: .82rem;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-figure--case {
+    padding: .85rem;
+    border: 1px solid var(--line);
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-figure--case img {
+    width: min(100%, 18rem);
+    aspect-ratio: var(--edition-case-ratio);
+    object-fit: contain;
+    background-color: #fff;
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-case-caption {
+    display: block;
+    text-align: start;
+    font: inherit;
+    font-size: max(1rem, .92em);
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .reader[data-book="oceanai-super-ip"] .edition-case-caption strong { display: block; margin-bottom: .3rem; }
+}
