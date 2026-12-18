@@ -56,11 +56,11 @@ function identityDiagram(table: string, lang: Language, base: string) {
   const asset = base + "/editorial-diagrams/oceanai-super-ip/core-identity-" + lang;
   return '<div class="edition-identity" data-identity-lang="' + lang + '">' +
     '<div class="edition-identity-source edition-table" role="region" aria-label="' + title + '">\n' + table + '</div>' +
-    '<figure class="edition-identity-desktop">' +
+    '<figure class="edition-identity-figure">' +
       '<a href="' + asset + '.png" aria-label="' + open + ': ' + title + '">' +
         '<img src="' + asset + '.webp" width="1672" height="941" loading="lazy" decoding="async" alt="' + title + '">' +
+        '<span class="edition-identity-original-label" aria-hidden="true">' + open + ' ↗</span>' +
       '</a></figure>' +
-    '<a class="edition-identity-mobile" href="' + asset + '.png">' + open + ' ↗</a>' +
   '</div>';
 }
 
