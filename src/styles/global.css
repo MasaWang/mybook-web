@@ -432,7 +432,20 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
 }
 
 /* Chapter notes and back matter use the existing reader measure and palette. */
-.prose .chapter-note-ref a { color: var(--sea); padding-inline: .18em; font-family: var(--mono); text-decoration: underline; }
+.prose .chapter-note-ref > a {
+  display: inline-grid;
+  inline-size: 1.55em;
+  block-size: 1.55em;
+  place-items: center;
+  margin-inline: .15em;
+  border: 1px solid color-mix(in srgb, var(--sea) 58%, transparent);
+  border-radius: 50%;
+  color: var(--sea);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-decoration: none;
+}
 .prose .chapter-notes { margin-top: 3rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9em; }
 .prose .chapter-notes h2 { margin: 0 0 .7em; color: var(--ink); font-size: 1.2em; }
 .prose .chapter-notes ol, .book-bibliography ol { margin: 0; padding-inline-start: 1.55em; }
@@ -497,8 +510,9 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
   .contents-group li > a:has(> .contents-number) .contents-zh-chapter-prefix { display: none; }
 }
 
-/* Keep the four-character Chinese bibliography title together on touch phones. */
+/* Keep the Chinese bibliography label and page title together on touch phones. */
 @media (max-width: 44rem) and (hover: none) and (pointer: coarse) {
+  .contents-bibliography strong > [data-language="zh"],
   .book-bibliography-page h1 > [data-language="zh"] {
     white-space: nowrap;
     overflow-wrap: normal;
