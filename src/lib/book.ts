@@ -313,8 +313,77 @@ function indexedBookUnits(sourceRoot: string): ReadingUnit[] | undefined {
   return units;
 }
 
+
+type NoteLanguage = "en" | "zh";
+type ChapterNote = Record<NoteLanguage, string>;
+
+function readChapterNotes(markdown: string, slug: string) {
+  const source = markdown.replace(/\r\n/g, "\n");
+  const start = source.search(/^\[\^\d+-\d+\]:/m);
+  const notes = new Map<string, ChapterNote>();
+  if (start < 0) return { body: source, notes };
+  for (const block of source.slice(start).trimEnd().split(/\n{2,}(?=\[\^\d+-\d+\]:)/)) {
+    const definition = block.match(/^\[\^(\d+-\d+)\]:[ \t]+([^\n]+)\n(?:[ \t]*\n)* {4}([^\n]+)$/u);
+    if (!definition || notes.has(definition[1])) throw new Error(slug + ": bad or duplicate bilingual note");
+    notes.set(definition[1], { en: definition[2], zh: definition[3] });
+  }
+  return { body: source.slice(0, start), notes };
+}
+
+function renderAnnotatedChapter(sections: string[], language: NoteLanguage, notes: Map<string, ChapterNote>, slug: string) {
+  const ids = [...notes.keys()];
+  const counts = new Map<string, number>();
+  const source = sections.map(cleanMarkdownHeading).join("\n\n").replace(/\[\^(\d+-\d+)\]/g, (_, id: string) => {
+    const number = ids.indexOf(id) + 1;
+    if (!number) throw new Error(slug + ": unknown note " + id);
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+    const label = (language === "en" ? "Note " : "注釋 ") + number;
+    return '<sup class="chapter-note-ref"><a role="doc-noteref" id="note-ref-' + id + '-' + language + '" href="#note-' + id + '-' + language + '" aria-label="' + label + '">' + number + '</a></sup>';
+  });
+  if (ids.some((id) => counts.get(id) !== 1)) throw new Error(slug + ": each note must be referenced once per language");
+  const html = markPreface(marked.parse(source) as string).replace(/<h2>(\d+)\.(\d+)(?=\s)/g, (_match, chapter: string, section: string) =>
+    '<span id="section-' + chapter + '-' + section + '-' + language + '" class="note-section-anchor" aria-hidden="true"></span><h2>' + chapter + '.' + section);
+  if (!ids.length) return html;
+  const entries = ids.map((id) => {
+    const note = notes.get(id)![language]
+      .replace(/\(\.\/Bibliography_[^\s)]+\.md#([\w-]+)\)/g, (_match, key: string) =>
+        '(../../bibliography/?lang=' + language + '#bibliography-' + key + '-' + language + ')')
+      .replace(/\(\.\/CH(\d+)_([^\s)]+)\.md#(\d+)-[^\s)]+\)/g, (_all, chapter: string, _file: string, numeric: string) => {
+        const n = String(Number(chapter));
+        const section = numeric.startsWith(n) ? numeric.slice(n.length) : "";
+        if (!section) throw new Error(slug + ": unrecognized cross-reference " + numeric);
+        return '(../chapter-' + n + '/?lang=' + language + '#section-' + n + '-' + section + '-' + language + ')';
+      });
+    const label = language === "en" ? "Back to the text" : "返回正文";
+    return '<li id="note-' + id + '-' + language + '">' + marked.parseInline(note) + ' <a role="doc-backlink" class="chapter-note-back" href="#note-ref-' + id + '-' + language + '" aria-label="' + label + '">' + (language === 'en' ? 'Back' : '返回') + '</a></li>';
+  });
+  const heading = language === "en" ? "Notes" : "注釋";
+  return html + '<div class="chapter-notes footnotes" role="region" aria-label="' + heading + '"><h2>' + heading + '</h2><ol>' + entries.join("") + '</ol></div>';
+}
+
+export function getBookBibliography(bookSlug: string): { enHtml: string; zhHtml: string } | undefined {
+  const root = join(contentRoot, bookSlug);
+  const filename = readdirSync(root).find((name) => name === "Bibliography_參考文獻.md");
+  if (!filename) return undefined;
+  const entries = readFileSync(join(root, filename), "utf8").replace(/\r\n/g, "\n").split(/^### /m).slice(1);
+  if (!entries.length) throw new Error(bookSlug + ": empty bibliography");
+  const keys = new Set<string>();
+  const result: Record<NoteLanguage, string[]> = { en: [], zh: [] };
+  for (const entry of entries) {
+    const blocks = entry.trim().split(/\n{2,}/);
+    const key = blocks[0]?.toLowerCase().replace(/ +/g, "-");
+    if (blocks.length !== 3 || !key || !/^[a-z0-9-]+$/.test(key) || keys.has(key)) throw new Error(bookSlug + ": bad bibliography entry");
+    keys.add(key);
+    for (const [language, index] of [["en", 1], ["zh", 2]] as const) {
+      result[language].push('<li id="bibliography-' + key + '-' + language + '">' + marked.parseInline(blocks[index]) + '</li>');
+    }
+  }
+  return { enHtml: '<ol>' + result.en.join("") + '</ol>', zhHtml: '<ol>' + result.zh.join("") + '</ol>' };
+}
+
 function indexedBookUnit(markdown: string, slug: string, part: string): ReadingUnit {
-  const blocks = markdown.trim().split(/\r?\n[ \t]*\r?\n/u).map((x) => x.trim()).filter((x) =>
+  const { body, notes } = readChapterNotes(markdown, slug);
+  const blocks = body.trim().split(/\r?\n[ \t]*\r?\n/u).map((x) => x.trim()).filter((x) =>
     x && !/^(?:> \*\*(?:Status｜狀態|Source｜來源)：\*\*|\*Bilingual manuscript candidate\b|\*\*Part [IVX]+[ :—]|Independent candidate based on the author-approved manuscript\b|依作者已批准內容的正文 v0\.3 整理，為獨立候選。)/u.test(x)
   );
   const titleRegex = /^(?:# (.+)|\*\*(Chapter \d+:[^\n]+)\*\*)$/u;
@@ -358,12 +427,12 @@ function indexedBookUnit(markdown: string, slug: string, part: string): ReadingU
   const firstTitle = title1[1] ?? title1[2];
   const chineseTitle = secondary ?? (titleZhStart >= 0 ? blocks[titleZhStart].slice(2) : "");
   const title = cleanTitle(firstTitle.includes("｜") ? firstTitle : firstTitle + "｜" + chineseTitle.replace(/^(第[^｜：]+章)｜/u, "$1："));
-  const render = (sections: string[]) => markPreface(marked.parse(sections.map(cleanMarkdownHeading).join("\n\n")) as string);
+  const render = (sections: string[], language: NoteLanguage) => renderAnnotatedChapter(sections, language, notes, slug);
   return {
     slug, title, part, label: title,
-    minutes: Math.max(1, Math.ceil(markdown.length / 450)),
+    minutes: Math.max(1, Math.ceil(body.trimEnd().length / 450)),
     hasBilingualContent: true,
-    content: { introHtml: "", enHtml: render(en), zhHtml: render(zh) },
+    content: { introHtml: "", enHtml: render(en, "en"), zhHtml: render(zh, "zh") },
   };
 }
 

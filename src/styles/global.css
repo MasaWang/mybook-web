@@ -430,3 +430,20 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
   .prose { padding-block: 3.5rem; font-size: 1.02rem; }
   .prose > [lang="zh-Hant"] { font-size: 1.06em; }
 }
+
+/* Chapter notes and back matter use the existing reader measure and palette. */
+.prose .chapter-note-ref a { color: var(--sea); padding-inline: .18em; font-family: var(--mono); text-decoration: underline; }
+.prose .chapter-notes { margin-top: 3rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9em; }
+.prose .chapter-notes h2 { margin: 0 0 .7em; color: var(--ink); font-size: 1.2em; }
+.prose .chapter-notes ol, .book-bibliography ol { margin: 0; padding-inline-start: 1.55em; }
+.prose .chapter-notes li, .book-bibliography li { margin: .65em 0 1em; overflow-wrap: anywhere; scroll-margin-top: 1.5rem; }
+.prose .chapter-note-back { display: inline-flex; min-width: 1.8em; min-height: 1.8em; justify-content: center; align-items: center; color: var(--sea); }
+.prose .chapter-note-ref a, .prose .note-section-anchor { scroll-margin-top: 4rem; }
+.prose .chapter-notes li:target, .book-bibliography li:target { background: var(--sea-soft); color: var(--ink); }
+.contents-bibliography ol li a { grid-template-columns: minmax(0, 1fr) auto; }
+.contents-bibliography ol li a > b { grid-column: 2; grid-row: 1; }
+.book-bibliography-page h1 { font-size: clamp(2.3rem, 7vw, 5rem); letter-spacing: -.025em; }
+@media (max-width: 760px) {
+  .reader h1.bilingual-title { grid-template-columns: minmax(0, 1fr); }
+  .reader h1.bilingual-title .title-zh { min-width: 0; overflow-wrap: anywhere; word-break: normal; text-wrap: balance; }
+}

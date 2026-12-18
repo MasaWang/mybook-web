@@ -109,8 +109,12 @@ const nextTitle = next ? splitBilingualLabel(next.title) : undefined;
         return (hash >>> 0).toString(36).toUpperCase().padStart(7, "0").slice(0, 7);
       };
       article.querySelectorAll<HTMLElement>(".prose :is(p, h2, h3, blockquote)").forEach((block) => {
-        const text = block.textContent?.trim();
-        if (!text || block.closest(".footnotes")) return;
+        if (block.closest(".footnotes")) return;
+        // Note numbers should not change an existing link to an otherwise unchanged paragraph.
+        const copy = block.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll(".chapter-note-ref").forEach((note) => note.remove());
+        const text = copy.textContent?.trim();
+        if (!text) return;
         const thoughtId = `${prefix}-${hashText(text)}`;
         block.id = thoughtId;
         block.classList.add("thought-block");

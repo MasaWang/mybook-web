@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { getBookContents, getBookManifests, getBookUnits, splitBilingualLabel, type BookManifest } from "../../../lib/book";
+import { getBookBibliography, getBookContents, getBookManifests, getBookUnits, splitBilingualLabel, type BookManifest } from "../../../lib/book";
 
 export function getStaticPaths() {
   return getBookManifests().map((book) => ({ params: { book: book.slug }, props: { book } }));
@@ -10,6 +10,7 @@ interface Props { book: BookManifest }
 const { book } = Astro.props;
 const units = getBookUnits(book.slug);
 const outline = getBookContents(book.slug);
+const hasBibliography = Boolean(getBookBibliography(book.slug));
 const entryCount = outline?.reduce((count, part) => count + part.chapters.length, 0) ?? units.length;
 const groups = Object.entries(Object.groupBy(units, (unit) => unit.part)).map(([part, groupedUnits]) => {
   const items = groupedUnits ?? [];
@@ -73,6 +74,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         </ol>
       </section>
     ))}
+    {hasBibliography && <section class="contents-group contents-bibliography">
+      <h2><span data-language="en">Back Matter</span><span data-language="zh">書末</span></h2>
+      <ol><li><a href={`${base}/books/${book.slug}/bibliography/`}>
+        <strong><span lang="en" data-language="en">Bibliography</span><span lang="zh-Hant" data-language="zh">參考文獻</span></strong>
+        <b aria-hidden="true">→</b>
+      </a></li></ol>
+    </section>}
     <nav class="contents-return" aria-label="Book navigation / 書籍導覽">
       <a href={`${base}/books/${book.slug}/`}>
         <span data-language="en">← BACK TO BOOK</span>
