@@ -610,34 +610,3 @@ html[data-theme="dark"] .theme-toggle:hover { color: var(--sea); }
     text-underline-offset: .15em;
   }
 }
-
-/* Keep only the reading essentials above the title of 010 Chapter 2 on phones. */
-@media (max-width: 600px) {
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] > .breadcrumbs > span,
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] .reader-register,
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] .compact-chapter-punctuation { display: none; }
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] .reader-header {
-    padding-block: clamp(1.15rem, 5vw, 1.55rem) clamp(1.7rem, 6vw, 2.25rem);
-  }
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] h1.bilingual-title {
-    max-width: none;
-    font-size: clamp(1.5rem, 7.1vw, 2.1rem);
-    line-height: 1.2;
-    letter-spacing: -.035em;
-  }
-  html[data-reading-mode="zh"] .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] h1.bilingual-title .title-zh {
-    line-height: 1.2;
-    letter-spacing: -.04em;
-  }
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] h1.bilingual-title :is(.compact-chapter-marker, .touch-chapter-number) {
-    display: block;
-    margin-bottom: .5rem;
-    font-size: .54em;
-    letter-spacing: .04em;
-    line-height: 1.2;
-    color: var(--muted);
-  }
-  .reader[data-book="oceanai-super-ip"][data-unit="chapter-2"] h1.bilingual-title :is(.compact-chapter-name, .touch-chapter-name) {
-    display: block;
-  }
-}
