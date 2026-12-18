@@ -47,6 +47,7 @@ const localizedTitleZh = displayTitleZh || (unit.slug === "opening" ? "開篇" :
 const headingTitleZh = /^chapter-\d+$/.test(unit.slug)
   ? localizedTitleZh.replace(/^(第[零〇一二三四五六七八九十百千兩\d]+章)\s*——\s*/, "$1：")
   : localizedTitleZh;
+const mobileTitleZh = headingTitleZh.match(/^(第[零〇一二三四五六七八九十百千兩\d]+章[：:｜—–－-]?)(\s*)(.*)$/u);
 const compactTitle = displayTitleEn.match(/^Chapter\s+\d+/)?.[0] ?? unit.label ?? displayTitleEn;
 const displayPart = splitBilingualLabel(unit.part);
 const previousTitle = previous ? splitBilingualLabel(previous.title) : undefined;
@@ -65,7 +66,7 @@ const nextTitle = next ? splitBilingualLabel(next.title) : undefined;
       </div>
       <h1 class:list={{ "bilingual-title": localizedTitleZh }}>
         <span class="title-en" lang="en" data-language="en">{displayTitleEn}</span>
-        {headingTitleZh && <span class="title-zh" lang="zh-Hant" data-language="zh">{headingTitleZh}</span>}
+        {headingTitleZh && <span class="title-zh" lang="zh-Hant" data-language="zh">{mobileTitleZh && mobileTitleZh[3] ? <><span class="touch-chapter-number">{mobileTitleZh[1]}</span>{mobileTitleZh[2]}<span class="touch-chapter-name">{mobileTitleZh[3]}</span></> : headingTitleZh}</span>}
       </h1>
     </header>
     <div class="reading-progress" aria-label={`閱讀單元 ${index + 1}，共 ${total} 個`}><span style={`width:${((index + 1) / total) * 100}%`}></span></div>
