@@ -16,14 +16,14 @@
     "status": "Editorial proof",
     "statusLabel": "編輯校樣",
     "statusLabelEn": "Editorial proof",
-    "version": "010",
-    "updated": "2026-12-17"
+    "version": "011",
+    "updated": "2026-12-19"
   },
   "source": {
     "repository": "https://github.com/MasaWang/MYBOOK.git",
     "ref": "main",
-    "revision": "c2328d5db1bac8c4690e3472f55032526fcb97be",
-    "directory": "10-OceanAI超級IP/010",
-    "format": "edition-010"
+    "revision": "3178dd74206154842944088d26f0641d37257666",
+    "directory": "10-OceanAI超級IP/011",
+    "format": "edition-011"
   }
 }

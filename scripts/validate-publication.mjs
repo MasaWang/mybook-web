@@ -73,11 +73,16 @@ if (existsSync(superIp)) {
     return "";
   };
   const expectedUnits = ["opening", ...Array.from({ length: 7 }, (_, index) => "chapter-" + (index + 1)), "closing"];
+  const domains = getHtml(superIp, "read", "chapter-2");
+  const culture = getHtml(superIp, "read", "chapter-6");
+  if (!domains.includes("品牌、社群、商業") || !domains.includes("Brand, Community, Business")) failures.push("Missing bilingual business entry in the four domains");
+  if (!culture.includes("Business as Cultural Practice") || !culture.includes("商業作為文化實踐")) failures.push("Missing bilingual business section");
+  if (!getHtml(superIp).includes("OceanAI-011.zip")) failures.push("Missing edition 011 download");
   const shelf = getHtml(outputRoot);
   if (!/\/books\/wisdom-sea\//u.test(shelf) || !/\/books\/oceanai-super-ip\//u.test(shelf)) failures.push("Bookshelf must link to both books");
   const contents = getHtml(superIp, "contents");
   for (const unit of expectedUnits) {
-    if (!contents.includes('/read/' + unit + '/"')) failures.push("010 contents omits " + unit);
+    if (!contents.includes('/read/' + unit + '/"')) failures.push("011 contents omits " + unit);
   }
   const imageRefs = [];
   let caseCaptions = 0;
@@ -88,25 +93,25 @@ if (existsSync(superIp)) {
     for (const [section] of html.matchAll(/<section[^>]+data-language="(?:en|zh)"[^>]*>[\s\S]*?<\/section>/gu)) {
       for (const [figure] of section.matchAll(/<figure\b[^>]*class="edition-figure[^"]*"[^>]*>[\s\S]*?<\/figure>/gu)) {
         const original = figure.match(/class="edition-figure-original" href="[^"]*\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+)" aria-label="[^"]+"/u)?.[1];
-        if (!original || !existsSync(join(mediaRoot, original))) failures.push("010 original image missing in " + unit);
+        if (!original || !existsSync(join(mediaRoot, original))) failures.push("011 original image missing in " + unit);
         else imageRefs.push(original);
         const img = figure.match(/<img\b[^>]+>/u)?.[0] ?? "";
         const fallback = img.match(/\bsrc="[^"]*\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+\.webp)"/u)?.[1];
         const previews = [...figure.matchAll(/\/manuscript-media\/oceanai-super-ip\/([A-Za-z0-9._-]+\.webp)/gu)].map((match) => match[1]);
         if (!fallback || !/ width="[1-9]\d*" height="[1-9]\d*"/u.test(img) || !/ loading="lazy"/u.test(img) ||
-            previews.length < 3 || previews.some((preview) => !existsSync(join(mediaRoot, preview)))) failures.push("010 preview or dimensions missing for " + original);
+            previews.length < 3 || previews.some((preview) => !existsSync(join(mediaRoot, preview)))) failures.push("011 preview or dimensions missing for " + original);
         if (figure.includes('class="edition-case-caption"')) {
           caseCaptions++;
           if (!/<source media="\(max-width: 600px\)" srcset="[^"]+-art\.webp" width="[1-9]\d*" height="[1-9]\d*"/u.test(figure))
-            failures.push("010 mobile artwork preview missing for " + original);
+            failures.push("011 mobile artwork preview missing for " + original);
         }
       }
       tables += [...section.matchAll(/<table>/gu)].length;
     }
   }
-  if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("010 must render all 20 images, including Creative DNA, in both languages");
-  if (caseCaptions !== 6) failures.push("010 must render three mobile case captions in each language");
-  if (tables !== 10) failures.push("010 must render 5 editable content tables in each language");
+  if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("011 must render all 20 images, including Creative DNA, in both languages");
+  if (caseCaptions !== 6) failures.push("011 must render three mobile case captions in each language");
+  if (tables !== 12) failures.push("011 must render 6 editable content tables in each language");
   const chapterOne = getHtml(superIp, "read", "chapter-1");
   for (const lang of ["en", "zh"]) {
     const asset = "story-to-experience-" + lang;
@@ -117,9 +122,9 @@ if (existsSync(superIp)) {
     const destinations = [...section.matchAll(/(?:href|src)="([^"]+)"/gu)].map((match) => match[1]);
     if (destinations.length !== 2 || !destinations[0].endsWith(assetUrl + ".png") || !destinations[1].endsWith(assetUrl + ".webp") ||
         !section.includes('<div class="edition-story-table"><h4 id="edition-story-table-' + lang + '">' + title + "</h4>") || section.includes("<details") ||
-        [...table.matchAll(/<tr>/gu)].length !== 7) failures.push("010 Chapter 1 missing Story to Experience diagram or matching seven-element table: " + lang);
+        [...table.matchAll(/<tr>/gu)].length !== 7) failures.push("011 Chapter 1 missing Story to Experience diagram or matching seven-element table: " + lang);
     for (const extension of ["png", "webp"]) {
-      if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", asset + "." + extension))) failures.push("010 missing packaged chapter illustration: " + asset + "." + extension);
+      if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", asset + "." + extension))) failures.push("011 missing packaged chapter illustration: " + asset + "." + extension);
     }
   }
   const chapterTwo = getHtml(superIp, "read", "chapter-2");
@@ -128,11 +133,11 @@ if (existsSync(superIp)) {
     const diagrams = [...chapterTwo.matchAll(/data-identity-lang="(en|zh)"[\s\S]*?<\/figure>/gu)].filter((match) => match[1] === lang);
     if (diagrams.length !== 1 || !diagrams[0][0].includes("/" + illustration + ".webp") ||
         !diagrams[0][0].includes("/" + illustration + ".png") || !diagrams[0][0].includes("<table>")) {
-      failures.push("010 missing matching Core Identity diagram or source table: " + lang);
+      failures.push("011 missing matching Core Identity diagram or source table: " + lang);
     }
     for (const extension of ["webp", "png"]) {
       if (!existsSync(join(outputRoot, "editorial-diagrams", "oceanai-super-ip", illustration + "." + extension))) {
-        failures.push("010 missing packaged Core Identity graphic: " + illustration + "." + extension);
+        failures.push("011 missing packaged Core Identity graphic: " + illustration + "." + extension);
       }
     }
   }

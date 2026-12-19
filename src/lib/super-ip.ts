@@ -35,7 +35,7 @@ function localizedTable(block: string, mode: Language) {
       const value = cell.trim();
       const bilingual = value.match(/^(.+?)<br\s*\/?>\s*(.+)$/iu)
         ?? (index === 0 ? value.match(/^(.+?)\s+([\u3400-\u9fff].+)$/u) : null);
-      if (!bilingual) throw new Error("010: unexpected unpaired table label: " + value);
+      if (!bilingual) throw new Error("011: unexpected unpaired table label: " + value);
       return mode === "en" ? bilingual[1] : bilingual[2];
     }).join(" | ") + " |";
   }).join("\n");
@@ -103,7 +103,7 @@ function editionFigure(dir: string, file: string, image: EditionImage, label: st
   const { width, height, variants, mobile } = image;
   const desktop = variants.map((variant) => dir + variant.file + " " + variant.width + "w").join(", ");
   const fallback = variants.find((variant) => variant.width >= 768) ?? variants.at(-1);
-  if (!fallback) throw new Error("010: no generated preview for " + file);
+  if (!fallback) throw new Error("011: no generated preview for " + file);
   const viewFull = lang === "en" ? "View original image" : "查看原圖";
   const caption = mobile ? caseCards[file]?.[lang] : undefined;
   const mobileSource = mobile
@@ -122,24 +122,24 @@ function editionFigure(dir: string, file: string, image: EditionImage, label: st
 }
 
 export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: string): ReadingUnit[] {
-  const source = readFileSync(join(sourceRoot, "OceanAI-010.md"), "utf8").replace(/\r\n/g, "\n").trim();
+  const source = readFileSync(join(sourceRoot, "OceanAI-011-web.md"), "utf8").replace(/\r\n/g, "\n").trim();
   const images = JSON.parse(readFileSync(join(sourceRoot, "media.json"), "utf8")) as Record<string, EditionImage>;
   const mediaDir = base + "/manuscript-media/" + bookSlug + "/";
   const blocks = source.split(/\n[ \t]*\n/u).map((block) => block.trim()).filter(Boolean);
   const identityTables = blocks.filter((block) => block.startsWith(identityHeading));
   if (identityTables.length !== 1 || identityTables[0] !== approvedIdentityTable) {
-    throw new Error("010: Core Identity source table must match the approved diagram");
+    throw new Error("011: Core Identity source table must match the approved diagram");
   }
   if (blocks.filter((block) => block === storyElementsTable).length !== 1) {
-    throw new Error("010: seven elements source table must match Chapter 1 diagram placement");
+    throw new Error("011: seven elements source table must match Chapter 1 diagram placement");
   }
   const starts = units.map(([, en, zh]) => {
     const expected = "## " + en + "｜" + zh;
     const start = blocks.indexOf(expected);
-    if (start < 0 || blocks.lastIndexOf(expected) !== start) throw new Error("010: missing or duplicate heading " + expected);
+    if (start < 0 || blocks.lastIndexOf(expected) !== start) throw new Error("011: missing or duplicate heading " + expected);
     return start;
   });
-  if (starts.some((start, index) => index > 0 && start <= starts[index - 1])) throw new Error("010: chapter order changed");
+  if (starts.some((start, index) => index > 0 && start <= starts[index - 1])) throw new Error("011: chapter order changed");
   return units.map((item, index) => {
     const [slug, en, zh] = item;
     const readTitleEn = item.length === 5 ? item[3] : en;
@@ -155,10 +155,10 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       const heading = block.match(/^(#{2,6} )([^｜\n]+)｜([^\n]+)$/u);
       const image = block.match(/^!\[([^\]\n]+)\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)$/iu);
       if (image) {
-        if (!existsSync(join(sourceRoot, "media", image[2]))) throw new Error("010: missing image " + image[2]);
+        if (!existsSync(join(sourceRoot, "media", image[2]))) throw new Error("011: missing image " + image[2]);
         const alt = image[1].split("｜");
         const metadata = images[image[2]];
-        if (!metadata) throw new Error("010: missing preview metadata for " + image[2]);
+        if (!metadata) throw new Error("011: missing preview metadata for " + image[2]);
         for (const lang of ["en", "zh"] as const) {
           const label = alt[lang === "zh" ? 1 : 0] ?? alt[0];
           const figure = editionFigure(mediaDir, image[2], metadata, label, lang);
@@ -171,7 +171,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
           }
         }
       } else if (heading || block === "---") {
-        if (proseIndex % 2) throw new Error("010: unpaired paragraph before divider in " + slug);
+        if (proseIndex % 2) throw new Error("011: unpaired paragraph before divider in " + slug);
         if (heading) {
           contents.en.push(heading[1] + heading[2]);
           contents.zh.push(heading[1] + heading[3]);
@@ -205,14 +205,14 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
           contents.zh.push('<div class="edition-table" tabindex="0" role="region" aria-label="表格">\n' + marked.parse(localizedTable(block, "zh")) + "</div>");
         }
       } else {
-        if (/!\[|<\/?[a-z]|^#{1,6} /iu.test(block)) throw new Error("010: unexpected markup in " + slug);
+        if (/!\[|<\/?[a-z]|^#{1,6} /iu.test(block)) throw new Error("011: unexpected markup in " + slug);
         const lang = proseIndex++ % 2 ? "zh" : "en";
-        if (lang === "zh" && !/[\u3400-\u9fff]/u.test(block)) throw new Error("010: expected Chinese paragraph in " + slug);
-        if (lang === "en" && /^[*_>\s]*[\u3400-\u9fff]/u.test(block)) throw new Error("010: expected English paragraph in " + slug);
+        if (lang === "zh" && !/[\u3400-\u9fff]/u.test(block)) throw new Error("011: expected Chinese paragraph in " + slug);
+        if (lang === "en" && /^[*_>\s]*[\u3400-\u9fff]/u.test(block)) throw new Error("011: expected English paragraph in " + slug);
         contents[lang].push(block);
       }
     }
-    if (proseIndex === 0 || proseIndex % 2) throw new Error("010: unexpected paragraph count in " + slug);
+    if (proseIndex === 0 || proseIndex % 2) throw new Error("011: unexpected paragraph count in " + slug);
     if (slug === "chapter-1") {
       // Website-only Chinese sequence: the original paragraph belongs between the illustration and the table.
       const original = "一個故事也許讓我們想試試一件產品。用過之後，我們也有了自己的故事可以說。";
@@ -222,7 +222,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       const story = contents.zh[figureIndex];
       if (!story || !story.includes(figureEnd) || contents.zh[figureIndex + 1] !== original ||
           contents.zh.filter((block) => block === original).length !== 1) {
-        throw new Error("010: unexpected Chapter 1 Chinese story paragraph placement");
+        throw new Error("011: unexpected Chapter 1 Chinese story paragraph placement");
       }
       const paragraph = (marked.parse(original) as string).trim();
       contents.zh[figureIndex] = story.replace(figureEnd, figureEnd + paragraph);

@@ -24,7 +24,7 @@ export type BookManifest = {
   partCount: number;
   defaultReadingMode: ReadingMode;
   publication: { status: string; statusLabel: string; statusLabelEn: string; version: string; updated: string };
-  source: { repository: string; ref: string; revision?: string; directory: string; format?: "edition-010" };
+  source: { repository: string; ref: string; revision?: string; directory: string; format?: "edition-011" };
 };
 
 export type ReadingUnit = {
@@ -439,7 +439,7 @@ function indexedBookUnit(markdown: string, slug: string, part: string): ReadingU
 
 export function getBookUnits(bookSlug: string): ReadingUnit[] {
   const sourceRoot = join(contentRoot, bookSlug);
-  if (getBookManifest(bookSlug)?.source.format === "edition-010") {
+  if (getBookManifest(bookSlug)?.source.format === "edition-011") {
     return getSuperIpUnits(sourceRoot, bookSlug, import.meta.env.BASE_URL.replace(/\/$/, ""));
   }
   const indexed = indexedBookUnits(sourceRoot);

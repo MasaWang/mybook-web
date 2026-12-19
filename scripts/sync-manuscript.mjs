@@ -52,8 +52,8 @@ for (const manifest of manifests) {
     execFileSync("git", ["-C", temporary, "checkout", "--quiet", "--detach", "FETCH_HEAD"], { stdio: "inherit" });
     const source = join(temporary, manifest.source.directory);
     if (!existsSync(source)) throw new Error(`${manifest.slug} 找不到來源目錄：${manifest.source.directory}`);
-    if (manifest.source.format === "edition-010") {
-      const name = "OceanAI-010.md";
+    if (manifest.source.format === "edition-011") {
+      const name = "OceanAI-011-web.md";
       const sourceText = readFileSync(join(source, name), "utf8");
       const files = [...sourceText.matchAll(/!\[[^\]\n]*\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)/giu)]
         .map((match) => match[1]);

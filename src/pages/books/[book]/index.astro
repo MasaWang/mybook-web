@@ -10,7 +10,7 @@ interface Props { book: BookManifest }
 const { book } = Astro.props;
 const units = getBookUnits(book.slug);
 const first = units[0];
-const isSuperIp = book.source.format === "edition-010";
+const isSuperIp = book.source.format === "edition-011";
 const sourceRevision = getSourceRevision(book.slug);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const bookUrl = new URL(`${base}/books/${book.slug}/`, Astro.site).href;
@@ -62,7 +62,7 @@ const structuredData = {
   </section>
   {isSuperIp ? <section class="book-statement shell">
     <p class="eyebrow"><span data-language="en">ABOUT THIS BOOK</span><span data-language="zh">關於本書</span></p>
-    <div class="book-statement-copy"><p><span data-language="en">{book.descriptionEn}</span><span data-language="zh">{book.description}</span></p></div>
+    <div class="book-statement-copy"><p><span data-language="en">{book.descriptionEn}</span><span data-language="zh">{book.description}</span></p><a class="primary-link" href={`https://raw.githubusercontent.com/MasaWang/MYBOOK/${book.source.revision}/${book.source.directory}/OceanAI-${book.publication.version}.zip`}><span data-language="en">Download print edition · ZIP</span><span data-language="zh">下載完整校樣 · ZIP</span> ↓</a></div>
   </section> : <>
   <section class="book-statement shell">
     <p class="eyebrow"><span data-language="en">CORE PROPOSITION</span><span data-language="zh">本書核心觀點</span></p>
