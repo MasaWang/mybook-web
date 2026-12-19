@@ -214,7 +214,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     }
     if (proseIndex === 0 || proseIndex % 2) throw new Error("011: unexpected paragraph count in " + slug);
     if (slug === "chapter-1") {
-      // Website-only Chinese sequence: the original paragraph belongs between the illustration and the table.
+      // Website sequence: the original paragraph belongs between the illustration and the table.
       const original = "一個故事也許讓我們想試試一件產品。用過之後，我們也有了自己的故事可以說。";
       const closing = "有了這些可以分享的體驗，原先各自的感受才有機會變成共同的認同，也讓下一次創造有了起點。";
       const figureEnd = '</a></figure>';
@@ -228,6 +228,17 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
       contents.zh[figureIndex] = story.replace(figureEnd, figureEnd + paragraph);
       contents.zh[figureIndex + 1] = closing;
       previewMarkupDeltaZh += paragraph.length + closing.length - original.length;
+
+      const originalEn = "A story may draw us to a product. What we experience when we use it can give us a story of our own to tell.";
+      const figureIndexEn = contents.en.findIndex((block) => block.startsWith('<div class="edition-story" data-story-lang="en">'));
+      const storyEn = contents.en[figureIndexEn];
+      if (!storyEn || !storyEn.includes(figureEnd) || contents.en[figureIndexEn + 1] !== originalEn ||
+          contents.en.filter((block) => block === originalEn).length !== 1) {
+        throw new Error("011: unexpected Chapter 1 English story paragraph placement");
+      }
+      const paragraphEn = (marked.parse(originalEn) as string).trim();
+      contents.en[figureIndexEn] = storyEn.replace(figureEnd, figureEnd + paragraphEn);
+      contents.en.splice(figureIndexEn + 1, 1);
     }
     return {
       slug, title, label: title,
