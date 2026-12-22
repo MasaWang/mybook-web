@@ -302,14 +302,15 @@ function indexedBookUnits(sourceRoot: string): ReadingUnit[] | undefined {
     const filename = decodeURIComponent(entry[2]);
     if (filename !== basename(filename) || /[/\\]/u.test(filename)) throw new Error("Invalid manuscript path");
     const chapter = Number(entry[1]);
-    const slug = group === 0 && /^00_Opening_/u.test(filename) ? "opening"
+    const slug = group === 0 && filename === "00_Prologue_序言.md" ? "prologue"
+      : group === 0 && /^00_Opening_/u.test(filename) ? "opening"
       : group === 0 && /^01_Preface_/u.test(filename) ? "preface"
       : chapter >= 1 && chapter <= 24 && group === Math.ceil(chapter / 4)
         && filename.startsWith("CH" + entry[1] + "_") ? "chapter-" + chapter : "";
     if (!slug) throw new Error("Unexpected manuscript index entry: " + filename);
     units.push(indexedBookUnit(readFileSync(join(sourceRoot, filename), "utf8"), slug, part));
   }
-  const expected = ["opening", "preface", ...Array.from({ length: 24 }, (_, i) => "chapter-" + (i + 1))];
+  const expected = ["prologue", "opening", "preface", ...Array.from({ length: 24 }, (_, i) => "chapter-" + (i + 1))];
   if (units.map(({ slug }) => slug).join(",") !== expected.join(",")) throw new Error("Manuscript index must select the front matter and all 24 chapters in order");
   return units;
 }
@@ -418,7 +419,7 @@ function indexedBookUnit(markdown: string, slug: string, part: string): ReadingU
     if (paired % 2) throw new Error(slug + ": unpaired bilingual paragraph");
   }
   const number = Number(slug.match(/^chapter-(\d+)$/u)?.[1]);
-  const expected = slug === "opening" ? 3 : 5;
+  const expected = slug === "prologue" ? 0 : slug === "opening" ? 3 : 5;
   const validSections = (parts: string[]) => {
     if (!number) return parts.filter((x) => /^## /u.test(x)).length === expected;
     const actual = parts.flatMap((x) => x.match(/^## (\d+\.\d+)(?:\s|｜)/u)?.[1] ?? []);

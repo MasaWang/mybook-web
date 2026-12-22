@@ -57,19 +57,19 @@ const nextTitle = next ? splitBilingualLabel(next.title) : undefined;
   <article class="reader shell" data-book={book.slug} data-unit={unit.slug} data-default-mode={book.defaultReadingMode}>
     <nav class="breadcrumbs" aria-label="Breadcrumb / 麵包屑"><a href={`${base}/books/${book.slug}/contents/`}><span data-language="en">CONTENTS</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">目錄</span></a><span>/</span><span class="breadcrumb-title" aria-current="page"><span class="breadcrumb-title-full"><span data-language="en">{displayTitleEn}</span>{localizedTitleZh && <><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{localizedTitleZh}</span></>}</span><span class="breadcrumb-title-compact">{compactTitle}</span></span></nav>
     <header class="reader-header">
-      <div class="reader-register">
+      {unit.slug !== "prologue" && <div class="reader-register">
         <p class="eyebrow">
-          {["opening", "preface"].includes(unit.slug) ? <><span data-language="en">FRONT MATTER</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">書首</span> · <span data-language="en">{unit.slug.toUpperCase()}</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{unit.slug === "opening" ? "開篇" : "前言"}</span></> : <><span data-language="en">RAW READING FILE</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">原始閱讀檔案</span> · <span data-language="en">{displayPart.en}</span>{displayPart.zh && <><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{displayPart.zh}</span></>}</>}
+          {["prologue", "opening", "preface"].includes(unit.slug) ? <><span data-language="en">FRONT MATTER</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">書首</span> · <span data-language="en">{unit.slug.toUpperCase()}</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{localizedTitleZh}</span></> : <><span data-language="en">RAW READING FILE</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">原始閱讀檔案</span> · <span data-language="en">{displayPart.en}</span>{displayPart.zh && <><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{displayPart.zh}</span></>}</>}
         </p>
         <p><span class="register-label"><span data-language="en">UNIT</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">單元</span></span> <span class="register-value">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {unit.minutes}</span> <span class="register-label"><span data-language="en">MIN READ</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">分鐘閱讀</span></span></p>
         <p class="reader-publication-note"><span class="register-label"><span data-language="en">{book.publication.status}</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">{book.publication.statusLabel}</span></span> · <span class="register-label"><span data-language="en">UPDATED</span><span class="bilingual-separator" aria-hidden="true"> / </span><span data-language="zh">更新</span></span> <time class="register-value" datetime={book.publication.updated}>{book.publication.updated}</time></p>
-      </div>
+      </div>}
       <h1 class:list={{ "bilingual-title": localizedTitleZh }}>
         <span class="title-en" lang="en" data-language="en">{displayTitleEn}</span>
         {headingTitleZh && <span class="title-zh" lang="zh-Hant" data-language="zh">{mobileTitleZh && mobileTitleZh[3] ? <><span class="touch-chapter-number">{mobileTitleZh[1]}</span>{mobileTitleZh[2]}<span class="touch-chapter-name">{mobileTitleZh[3]}</span></> : headingTitleZh}</span>}
       </h1>
     </header>
-    <div class="reading-progress" aria-label={`閱讀單元 ${index + 1}，共 ${total} 個`}><span style={`width:${((index + 1) / total) * 100}%`}></span></div>
+    {unit.slug !== "prologue" && <div class="reading-progress" aria-label={`閱讀單元 ${index + 1}，共 ${total} 個`}><span style={`width:${((index + 1) / total) * 100}%`}></span></div>}
     <div class="reading-layout">
       <div class="prose">
         {unit.content.introHtml && <section class="prose-intro" data-language={unit.hasBilingualContent ? "en" : undefined} set:html={unit.content.introHtml} />}
@@ -144,3 +144,22 @@ const nextTitle = next ? splitBilingualLabel(next.title) : undefined;
     }
   </script>
 </BaseLayout>
+
+<style>
+  .reader[data-unit="prologue"] .reader-header,
+  .reader[data-unit="prologue"] .reading-layout {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  .reader[data-unit="prologue"] .reader-header {
+    padding-block-start: clamp(2rem, 7vw, 5rem);
+  }
+  .reader[data-unit="prologue"] .reading-layout {
+    display: block;
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  .reader[data-unit="prologue"] .prose {
+    width: 100%;
+    min-width: 0;
+  }
+</style>
