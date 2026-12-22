@@ -72,7 +72,7 @@ if (existsSync(superIp)) {
     failures.push("Missing expected route " + relative(outputRoot, file));
     return "";
   };
-  const expectedUnits = ["opening", ...Array.from({ length: 7 }, (_, index) => "chapter-" + (index + 1)), "closing"];
+  const expectedUnits = ["prologue", "opening", ...Array.from({ length: 7 }, (_, index) => "chapter-" + (index + 1)), "closing"];
   const domains = getHtml(superIp, "read", "chapter-2");
   const culture = getHtml(superIp, "read", "chapter-6");
   if (!domains.includes("品牌、社群、商業") || !domains.includes("Brand, Community, Business")) failures.push("Missing bilingual business entry in the four domains");

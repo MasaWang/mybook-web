@@ -5,6 +5,7 @@ import type { ReadingUnit } from "./book";
 import originalCaseCards from "./super-ip-case-cards.json";
 
 const units = [
+  ["prologue", "Prologue", "序言"],
   ["opening", "A Question for OceanAI", "從一個問題開始"],
   ["chapter-1", "The Nature of Super IP", "超級 IP 的本質"],
   ["chapter-2", "OceanAI’s Open Future", "OceanAI 開放的未來", "OceanAI Super IP", "OceanAI 超級 IP"],
@@ -144,9 +145,9 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     const [slug, en, zh] = item;
     const readTitleEn = item.length === 5 ? item[3] : en;
     const readTitleZh = item.length === 5 ? item[4] : zh;
-    const chapter = slug.startsWith("chapter-");
-    const title = (chapter ? "Chapter " + index + ": " : "") + readTitleEn + "｜" +
-      (chapter ? "第" + zhNumbers[index - 1] + "章：" : "") + readTitleZh;
+    const chapterNumber = Number(slug.replace("chapter-", ""));
+    const title = (chapterNumber ? "Chapter " + chapterNumber + ": " : "") + readTitleEn + "｜" +
+      (chapterNumber ? "第" + zhNumbers[chapterNumber - 1] + "章：" : "") + readTitleZh;
     const contents: Record<Language, string[]> = { en: [], zh: [] };
     let proseIndex = 0;
     let previewMarkupDeltaZh = 0;
@@ -242,7 +243,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     }
     return {
       slug, title, label: title,
-      part: slug === "opening" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
+      part: slug === "opening" || slug === "prologue" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
       minutes: Math.max(1, Math.ceil((contents.zh.join("").length - previewMarkupDeltaZh) / 450)),
       hasBilingualContent: true,
       content: { introHtml: "", enHtml: marked.parse(contents.en.join("\n\n")) as string, zhHtml: marked.parse(contents.zh.join("\n\n")) as string },
