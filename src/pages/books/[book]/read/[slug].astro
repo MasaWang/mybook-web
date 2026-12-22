@@ -72,6 +72,24 @@ const nextTitle = next ? splitBilingualLabel(next.title) : undefined;
     <div class="reading-progress" aria-label={`閱讀單元 ${index + 1}，共 ${total} 個`}><span style={`width:${((index + 1) / total) * 100}%`}></span></div>
     <div class="reading-layout">
       <div class="prose">
+        {unit.slug === "opening" && book.slug === "oceanai-super-ip" && <>
+          <section lang="en" data-language="en">
+            <h2>OceanAI Brand Prologue</h2>
+            <p>With OceanAI, we take our name from the ocean and honor the human spirit of exploration.<br />Our name is also a declaration of what we believe: the ultimate purpose of intelligence is to help people lead the lives they value.</p>
+          </section>
+          <section lang="zh-Hant" data-language="zh">
+            <h2>OceanAI 品牌序言</h2>
+            <p>OceanAI 以海洋為名，向人類探索未知的精神致敬。<br />這個名字也是我們的哲學宣言：智能的終極使命，是讓人能依照自己珍視的方式生活。</p>
+          </section>
+        </>}
+        {unit.slug === "opening" && book.slug === "wisdom-sea" && <>
+          <section lang="en" data-language="en">
+            <p>OceanAI takes its name from the ocean, in honor of everyone who has ever looked toward the horizon and wondered what lies beyond it.<br />The name also expresses a conviction at the heart of our work: the ultimate purpose of intelligence is to help people lead the lives they value.</p>
+          </section>
+          <section lang="zh-Hant" data-language="zh">
+            <p>OceanAI 以海洋為名，向每一個曾經望向海平線、想知道彼岸有什麼的人致敬。<br />這個名字也承載著我們的哲學宣言：智能的終極使命，是讓人能依照自己珍視的方式生活。</p>
+          </section>
+        </>}
         {unit.content.introHtml && <section class="prose-intro" data-language={unit.hasBilingualContent ? "en" : undefined} set:html={unit.content.introHtml} />}
         {unit.content.enHtml && <section lang="en" data-language="en" set:html={unit.content.enHtml} />}
         {unit.content.zhHtml && <section lang="zh-Hant" data-language="zh" set:html={unit.content.zhHtml} />}
