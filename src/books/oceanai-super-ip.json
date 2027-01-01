@@ -17,12 +17,12 @@
     "statusLabel": "編輯校樣",
     "statusLabelEn": "Editorial proof",
     "version": "011",
-    "updated": "2026-12-22"
+    "updated": "2027-01-01"
   },
   "source": {
     "repository": "https://github.com/MasaWang/MYBOOK.git",
     "ref": "main",
-    "revision": "e3f4cfc1091a8bcec9211aa7625b4a415956edc4",
+    "revision": "58f0e7a6aa7abfc331e486e6ead1f0f0732dc9e7",
     "directory": "10-OceanAI超級IP/011",
     "format": "edition-011"
   }

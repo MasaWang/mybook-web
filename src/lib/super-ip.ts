@@ -5,6 +5,7 @@ import type { ReadingUnit } from "./book";
 import originalCaseCards from "./super-ip-case-cards.json";
 
 const units = [
+  ["foreword", "Continuous Creation", "持續創造"],
   ["prologue", "Prologue", "序言"],
   ["opening", "A Question for OceanAI", "從一個問題開始"],
   ["chapter-1", "The Nature of Super IP", "超級 IP 的本質"],
@@ -13,7 +14,7 @@ const units = [
   ["chapter-4", "Engineering Creation", "工程創造"],
   ["chapter-5", "Product Creation", "產品創造"],
   ["chapter-6", "Cultural Creation", "文化創造"],
-  ["chapter-7", "Continuous Creation", "持續創造"],
+  ["chapter-7", "The Continuity of Creation", "創造的延續"],
   ["closing", "An Open Future", "開放的未來"],
 ] as const;
 type Language = "en" | "zh";
@@ -151,7 +152,12 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     const contents: Record<Language, string[]> = { en: [], zh: [] };
     let proseIndex = 0;
     let previewMarkupDeltaZh = 0;
-    const input = blocks.slice(starts[index] + (item.length === 5 ? 0 : 1), starts[index + 1] ?? blocks.length);
+    // The print contents between the declaration and prologue have their own web route.
+    const end = slug === "foreword" ? blocks.indexOf("## Contents｜目錄") : (starts[index + 1] ?? blocks.length);
+    if (end <= starts[index] || (slug === "foreword" && end >= starts[index + 1])) {
+      throw new Error("011: missing or misplaced contents");
+    }
+    const input = blocks.slice(starts[index] + (item.length === 5 ? 0 : 1), end);
     for (const [blockIndex, block] of input.entries()) {
       const heading = block.match(/^(#{2,6} )([^｜\n]+)｜([^\n]+)$/u);
       const image = block.match(/^!\[([^\]\n]+)\]\(media\/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))\)$/iu);
@@ -175,7 +181,8 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
         if (proseIndex % 2) throw new Error("011: unpaired paragraph before divider in " + slug);
         if (heading) {
           contents.en.push(heading[1] + heading[2]);
-          contents.zh.push(heading[1] + heading[3]);
+          const sectionNumber = slug === "chapter-7" ? heading[2].match(/^7\.\d+\s+/u)?.[0] ?? "" : "";
+          contents.zh.push(heading[1] + sectionNumber + heading[3]);
         } else if (blockIndex !== input.length - 1) {
           contents.en.push(block);
           contents.zh.push(block);
@@ -243,7 +250,7 @@ export function getSuperIpUnits(sourceRoot: string, bookSlug: string, base: stri
     }
     return {
       slug, title, label: title,
-      part: slug === "opening" || slug === "prologue" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
+      part: slug === "foreword" || slug === "opening" || slug === "prologue" ? "Front Matter｜書首" : slug === "closing" ? "Back Matter｜書末" : "Chapters｜章節",
       minutes: Math.max(1, Math.ceil((contents.zh.join("").length - previewMarkupDeltaZh) / 450)),
       hasBilingualContent: true,
       content: { introHtml: "", enHtml: marked.parse(contents.en.join("\n\n")) as string, zhHtml: marked.parse(contents.zh.join("\n\n")) as string },

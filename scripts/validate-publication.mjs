@@ -72,7 +72,16 @@ if (existsSync(superIp)) {
     failures.push("Missing expected route " + relative(outputRoot, file));
     return "";
   };
-  const expectedUnits = ["prologue", "opening", ...Array.from({ length: 7 }, (_, index) => "chapter-" + (index + 1)), "closing"];
+  const expectedUnits = ["foreword", "prologue", "opening", ...Array.from({ length: 7 }, (_, index) => "chapter-" + (index + 1)), "closing"];
+  const declaration = getHtml(superIp, "read", "foreword");
+  const finalChapter = getHtml(superIp, "read", "chapter-7");
+  if (!declaration.includes("The ultimate purpose of creation is to enrich human life.") || !declaration.includes("創造的最終目的，是豐富人類的生活。")) failures.push("Missing bilingual opening declaration");
+  for (const phrase of ["The Continuity of Creation", "創造的延續", "Artificial Intelligence and the Evolution of IP", "人工智能與 IP 的演化", "Generative Value", "生成性價值"]) {
+    if (!finalChapter.includes(phrase)) failures.push("Missing Chapter 7 text: " + phrase);
+  }
+  for (const ext of ["pdf", "docx"]) {
+    if (!getHtml(superIp).includes("OceanAI-011." + ext)) failures.push("Missing edition 011 download: " + ext);
+  }
   const domains = getHtml(superIp, "read", "chapter-2");
   const culture = getHtml(superIp, "read", "chapter-6");
   if (!domains.includes("品牌、社群、商業") || !domains.includes("Brand, Community, Business")) failures.push("Missing bilingual business entry in the four domains");
@@ -111,7 +120,7 @@ if (existsSync(superIp)) {
   }
   if (imageRefs.length !== 40 || new Set(imageRefs).size !== 20 || imageRefs.filter((image) => image === "oceanai-creative-dna-white.png").length !== 2) failures.push("011 must render all 20 images, including Creative DNA, in both languages");
   if (caseCaptions !== 6) failures.push("011 must render three mobile case captions in each language");
-  if (tables !== 12) failures.push("011 must render 6 editable content tables in each language");
+  if (tables !== 14) failures.push("011 must render 7 editable content tables in each language");
   const chapterOne = getHtml(superIp, "read", "chapter-1");
   for (const lang of ["en", "zh"]) {
     const asset = "story-to-experience-" + lang;

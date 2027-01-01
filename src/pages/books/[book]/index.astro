@@ -11,6 +11,7 @@ const { book } = Astro.props;
 const units = getBookUnits(book.slug);
 const first = units[0];
 const isSuperIp = book.source.format === "edition-011";
+const editionUrl = `https://raw.githubusercontent.com/MasaWang/MYBOOK/${book.source.revision}/${book.source.directory}/OceanAI-${book.publication.version}`;
 const sourceRevision = getSourceRevision(book.slug);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const bookUrl = new URL(`${base}/books/${book.slug}/`, Astro.site).href;
@@ -62,7 +63,11 @@ const structuredData = {
   </section>
   {isSuperIp ? <section class="book-statement shell">
     <p class="eyebrow"><span data-language="en">ABOUT THIS BOOK</span><span data-language="zh">關於本書</span></p>
-    <div class="book-statement-copy"><p><span data-language="en">{book.descriptionEn}</span><span data-language="zh">{book.description}</span></p><a class="primary-link" href={`https://raw.githubusercontent.com/MasaWang/MYBOOK/${book.source.revision}/${book.source.directory}/OceanAI-${book.publication.version}.zip`}><span data-language="en">Download print edition · ZIP</span><span data-language="zh">下載完整校樣 · ZIP</span> ↓</a></div>
+    <div class="book-statement-copy"><p><span data-language="en">{book.descriptionEn}</span><span data-language="zh">{book.description}</span></p><div class="edition-downloads">
+      <a class="primary-link" href={editionUrl + ".pdf"}>PDF ↓</a>
+      <a class="primary-link" href={editionUrl + ".docx"}>Word ↓</a>
+      <a class="primary-link" href={editionUrl + ".zip"}><span data-language="en">Full edition · ZIP</span><span data-language="zh">完整校樣 · ZIP</span> ↓</a>
+    </div></div>
   </section> : <>
   <section class="book-statement shell">
     <p class="eyebrow"><span data-language="en">CORE PROPOSITION</span><span data-language="zh">本書核心觀點</span></p>
@@ -95,3 +100,13 @@ const structuredData = {
   </section>
   </>}
 </BaseLayout>
+
+<style>
+  .edition-downloads { display: grid; grid-template-columns: 1fr 1fr minmax(max-content, 1.8fr); gap: .75rem; margin-top: 1.7rem; }
+  .edition-downloads .primary-link { margin: 0; width: 100%; white-space: nowrap; justify-content: center; gap: .5rem; font-size: 1rem; }
+  .edition-downloads .primary-link:hover { background: var(--ink); color: var(--paper); }
+  @media (max-width: 780px) {
+    .edition-downloads { grid-template-columns: 1fr 1fr; }
+    .edition-downloads a:last-child { grid-column: 1 / -1; }
+  }
+</style>
